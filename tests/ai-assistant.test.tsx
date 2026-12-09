@@ -176,8 +176,13 @@ test("Live AI Assistant renders loading state, citations, code blocks, copy cont
   ).toBeNull()
 
   // Select the first conversation from history and clear it
+  const historyPanel = screen.getByRole("complementary", {
+    name: /Conversation history/,
+  })
   await userEvent.click(
-    screen.getByRole("button", { name: /How is get_account implemented\?/ })
+    within(historyPanel).getByRole("button", {
+      name: /^How is get_account implemented\?/,
+    })
   )
   expect(
     within(thread()).getByText("How is get_account implemented?")

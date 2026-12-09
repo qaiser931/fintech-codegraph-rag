@@ -120,7 +120,11 @@ test("buildAnalyticsCsv formats RFC-4180 CSV with KPI, repository, and finding r
 })
 
 test("Analytics sidebar view renders KPIs, filters, empty states, and CSV export in demo mode", async () => {
-  mockDemo()
+  const tenDaysAgoSec = Math.floor(Date.now() / 1000) - 10 * 86400
+  mockDemo({
+    ...fixture,
+    reviews: fixture.reviews.map((r) => ({ ...r, created: tenDaysAgoSec })),
+  })
   const createObjectURL = vi.fn(() => "blob:mock-csv")
   const revokeObjectURL = vi.fn()
   vi.stubGlobal("URL", {
@@ -146,6 +150,11 @@ test("Analytics sidebar view renders KPIs, filters, empty states, and CSV export
   expect(within(kpiRegion).getByText("Reviewed PRs")).toBeTruthy()
   expect(within(kpiRegion).getByText("Dependency risks")).toBeTruthy()
 
+  // Historical activity chart renders when timestamped records exist
+  expect(
+    screen.getByRole("img", { name: /Activity timeline across 1 recorded days/ })
+  ).toBeTruthy()
+
   // Toggle comparison mode
   const comparisonToggle = screen.getByRole("group", {
     name: "Comparison grouping",
@@ -155,7 +164,7 @@ test("Analytics sidebar view renders KPIs, filters, empty states, and CSV export
   )
   expect(screen.getByRole("columnheader", { name: "Workspace" })).toBeTruthy()
 
-  // Date filter to Last 7 days on older demo timestamps triggers honest unavailable trend state
+  // Date filter to Last 7 days excludes 10-day-old timestamps and shows honest unavailable state
   await userEvent.selectOptions(
     screen.getByLabelText("Analytics date filter"),
     "7"
@@ -164,11 +173,14 @@ test("Analytics sidebar view renders KPIs, filters, empty states, and CSV export
     screen.getByText(/Historical trend data is unavailable for the selected filters/)
   ).toBeTruthy()
 
-  // Reset filters restores all data
+  // Reset filters restores all data and the historical activity chart
   await userEvent.click(screen.getByRole("button", { name: "Reset filters" }))
   expect(
     screen.queryByText(/Historical trend data is unavailable/)
   ).toBeNull()
+  expect(
+    screen.getByRole("img", { name: /Activity timeline across 1 recorded days/ })
+  ).toBeTruthy()
 
   // Export CSV triggers download
   await userEvent.click(screen.getByRole("button", { name: "Export CSV" }))
