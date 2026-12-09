@@ -119,7 +119,7 @@ def test_client_isolation_every_record_and_mutation(client, role):
     data = client.get("/api/portfolio").json()
     assert [w["id"] for w in data["workspaces"]] == [a]
     assert data["reviews"] == data["findings"] == data["repositories"] == data["reports"] == []
-    for path in (f"reviews/{review}", f"reports/{report}", f"jobs/{job}", f"findings/{finding}/patch"):
+    for path in (f"reviews/{review}", f"reports/{report}", f"jobs/{job}", f"findings/{finding}/patch", f"repositories/{repo}/graph"):
         assert client.get("/api/" + path).status_code == 404
     for path, body in [(f"findings/{finding}", {"status": "resolved"}), (f"jobs/{job}/run", None),
                        (f"repositories/{repo}/ask", {"question": "What is private?"}),
@@ -687,3 +687,51 @@ def test_owner_session_with_foreign_or_missing_workspace(client):
     assert client.get("/api/session").json()["user"] is None
     client.cookies.set(COOKIE, token_missing)
     assert client.get("/api/session").json()["user"] is None
+
+
+def test_graph_route_requires_session_and_is_scoped(client):
+    assert client.get('/api/repositories/missing/graph').status_code == 401
+    login(client)
+    ws = workspace(client)
+    repo, *_ = seed(ws)
+    result = client.get(f'/api/repositories/{repo}/graph')
+    assert result.status_code == 200
+    assert result.json()['sha'] == SHA
+    assert result.headers['x-frame-options'] == 'DENY'
+    assert client.get('/api/repositories/missing/graph').status_code == 404
+
+
+def test_github_oauth_strips_env_whitespace(client, monkeypatch):
+    monkeypatch.setenv("GITHUB_CLIENT_ID", "  gh-client-123 \n")
+    monkeypatch.setenv("GITHUB_CLIENT_SECRET", "\tgh-secret-456  ")
+    monkeypatch.setenv("STACKWISE_APP_URL", " http://testserver/ ")
+
+    res = client.get("/api/auth/github", follow_redirects=False)
+    assert res.status_code == 302
+    assert "client_id=gh-client-123" in res.headers["location"]
+    assert "redirect_uri=http%3A%2F%2Ftestserver%2Fapi%2Fauth%2Fgithub%2Fcallback" in res.headers["location"]
+
+    state_cookie = res.cookies.get("sw_oauth_state")
+    assert state_cookie
+
+    captured = {}
+
+    class WhitespaceCheckTransport(httpx.BaseTransport):
+        def handle_request(self, req: httpx.Request) -> httpx.Response:
+            url = str(req.url)
+            if "login/oauth/access_token" in url:
+                captured["body"] = req.read().decode()
+                return httpx.Response(200, json={"access_token": "gho_trimmed_token"})
+            if "api.github.com/user" in url:
+                return httpx.Response(200, json={"id": 4242, "login": "trimuser", "name": "Trim User"})
+            return httpx.Response(404)
+
+    real_client = httpx.Client
+    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: real_client(transport=WhitespaceCheckTransport()))
+    client.cookies.set("sw_oauth_state", state_cookie)
+    cb = client.get(f"/api/auth/github/callback?code=good&state={state_cookie}", follow_redirects=False)
+    assert cb.status_code == 302
+    assert "/dashboard?signed_in=1" in cb.headers["location"]
+    assert "client_id=gh-client-123" in captured["body"]
+    assert "client_secret=gh-secret-456" in captured["body"]
+    assert "redirect_uri=http%3A%2F%2Ftestserver%2Fapi%2Fauth%2Fgithub%2Fcallback" in captured["body"]

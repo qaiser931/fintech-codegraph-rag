@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   BookOpen,
   Check,
   CheckCheck,
@@ -33,10 +34,16 @@ import {
   RefreshCw,
   Search,
   Settings2,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react"
+import { V3Analytics } from "@/components/v3-analytics"
+import { AnalyticsDashboard } from "@/components/analytics-dashboard"
+import { SecurityCenter } from "@/components/security-center"
+import { CodeGraph } from "@/components/code-graph"
+import { AiAssistant } from "@/components/ai-assistant"
 import { StackwiseBrand } from "@/components/stackwise-brand"
 import { ApiError, api, download } from "@/lib/stackwise/api"
 import type {
@@ -51,14 +58,22 @@ import type {
 
 type View =
   | "Overview"
+  | "Analytics"
+  | "Security Center"
   | "Workspaces"
+  | "CodeGraph"
+  | "AI Assistant"
   | "Code reviews"
   | "Dependencies"
   | "Reports"
   | "Settings"
 const navigation = [
   { name: "Overview", icon: LayoutDashboard },
+  { name: "Analytics", icon: BarChart3 },
+  { name: "Security Center", icon: ShieldAlert },
   { name: "Workspaces", icon: Layers3 },
+  { name: "CodeGraph", icon: GitBranch },
+  { name: "AI Assistant", icon: Sparkles },
   { name: "Code reviews", icon: GitPullRequest },
   { name: "Dependencies", icon: ShieldCheck },
   { name: "Reports", icon: FileText },
@@ -333,6 +348,65 @@ const DEMO_REPOSITORY_ISSUES = [
   },
 ]
 
+const TOUR_STEPS = [
+  {
+    step: 1,
+    tag: "WELCOME TO STACKWISE",
+    title: "Welcome to Stackwise",
+    body: "Stackwise is an evidence-led code maintenance desk designed for software agencies managing multiple client retainers. It gives your team clarity on which repository needs attention next.",
+    hint: "👉 Click 'Start guided tour' to explore the agency workspace and client retainers.",
+    actionText: "Start guided tour",
+  },
+  {
+    step: 2,
+    tag: "WORKSPACE ISOLATION",
+    title: "Client Workspaces",
+    body: "Agencies maintain code for multiple clients at once. Stackwise keeps every client isolated: Apex Fintech (Client Alpha) manages high-security payment APIs, while Nordic Retail (Client Beta) runs an e-commerce storefront. Code, findings, and credentials never cross client boundaries.",
+    hint: "👉 Click 'Focus Apex Fintech' or choose a workspace from the filter dropdown.",
+    actionText: "Focus Apex Fintech",
+  },
+  {
+    step: 3,
+    tag: "REPOSITORIES",
+    title: "Connected Repositories",
+    body: "Inspect connected repositories like client-alpha/api-service. Stackwise pins repository snapshots to exact Git commit SHAs, indexing only supported source files so all reviews and findings are deterministic.",
+    hint: "👉 Click 'Preview Import Dialog' to see how new repositories are connected.",
+    actionText: "Preview Import Dialog",
+  },
+  {
+    step: 4,
+    tag: "IMPORT GITHUB REPOSITORY",
+    title: "Import GitHub Repository",
+    body: "Agencies connect client repositories using fine-grained Personal Access Tokens or public repo URLs. In this interactive demo, repository setup and indexing are safely simulated so you can test without credentials.",
+    hint: "👉 Click 'Inspect PR #128' to see an active code review.",
+    actionText: "Inspect PR #128",
+  },
+  {
+    step: 5,
+    tag: "CODE REVIEW",
+    title: "Human-in-the-Loop PR Review",
+    body: "PR #128 ('Add client account endpoint') was scanned against repository rules. Crucially, Stackwise never auto-merges or runs untrusted scripts: engineers review evidence and record an explicit 'Approve' or 'Request changes' decision.",
+    hint: "👉 Click 'Inspect TLS Finding' to jump straight into the security finding.",
+    actionText: "Inspect TLS Finding",
+  },
+  {
+    step: 6,
+    tag: "FINDINGS & EVIDENCE",
+    title: "Source Evidence & Patch Previews",
+    body: "Every finding links to exact file line numbers. For the finding 'TLS certificate verification is disabled' (auth/routes.py:11-17), inspect the literal source file, view the diff, and preview the generated patch before making your call.",
+    hint: "👉 Click 'Next: Ask Your Code' to see natural language code questions.",
+    actionText: "Next: Ask Codebase",
+  },
+  {
+    step: 7,
+    tag: "ASK YOUR CODE",
+    title: "Ask Your Codebase (CodeRAG)",
+    body: "Engineers and project managers can ask technical questions in natural language. Stackwise performs lexical CodeRAG across the indexed snapshot to return answers backed by exact source citations, without executing code.",
+    hint: "👉 Click 'Ask Sample Question' or type your own question.",
+    actionText: "Ask Sample Question",
+  },
+] as const
+
 export default function StackwiseApp() {
   const contextVersion = useRef(0)
   const [mode, setMode] = useState<"loading" | "login" | "demo" | "live">(
@@ -393,15 +467,15 @@ export default function StackwiseApp() {
   const [loginKey, setLoginKey] = useState("")
   const [tourStep, setTourStep] = useState<number | null>(null)
 
-  useEffect(() => {
-    if (mode === "demo" && tourStep === null && typeof window !== "undefined") {
-      const isTest = typeof process !== "undefined" && process.env?.NODE_ENV === "test"
-      if (!isTest && !sessionStorage.getItem("sw_demo_tour_seen")) {
-        setTourStep(0)
-        sessionStorage.setItem("sw_demo_tour_seen", "1")
-      }
+  const startDemoTourIfUnseen = useCallback(() => {
+    if (typeof window === "undefined") return
+    const isTest =
+      typeof process !== "undefined" && process.env?.NODE_ENV === "test"
+    if (!isTest && !sessionStorage.getItem("sw_demo_tour_seen")) {
+      setTourStep(0)
+      sessionStorage.setItem("sw_demo_tour_seen", "1")
     }
-  }, [mode, tourStep])
+  }, [])
 
   useEffect(() => {
     if (tourStep !== null && typeof document !== "undefined") {
@@ -412,100 +486,38 @@ export default function StackwiseApp() {
     }
   }, [tourStep, view, modal, reviewId])
 
-  const tourSteps = [
-    {
-      step: 1,
-      tag: "WELCOME TO STACKWISE",
-      title: "Welcome to Stackwise",
-      body: "Stackwise is an evidence-led code maintenance desk designed for software agencies managing multiple client retainers. It gives your team clarity on which repository needs attention next.",
-      hint: "👉 Click 'Start guided tour' to explore the agency workspace and client retainers.",
-      actionText: "Start guided tour",
-      action: () => {
-        setTourStep(1)
-        setView("Overview")
-      },
-    },
-    {
-      step: 2,
-      tag: "WORKSPACE ISOLATION",
-      title: "Client Workspaces",
-      body: "Agencies maintain code for multiple clients at once. Stackwise keeps every client isolated: Apex Fintech (Client Alpha) manages high-security payment APIs, while Nordic Retail (Client Beta) runs an e-commerce storefront. Code, findings, and credentials never cross client boundaries.",
-      hint: "👉 Click 'Focus Apex Fintech' or choose a workspace from the filter dropdown.",
-      actionText: "Focus Apex Fintech",
-      action: () => {
-        changeWorkspace("demo-alpha")
-        setView("Workspaces")
-        setTourStep(2)
-      },
-    },
-    {
-      step: 3,
-      tag: "REPOSITORIES",
-      title: "Connected Repositories",
-      body: "Inspect connected repositories like client-alpha/api-service. Stackwise pins repository snapshots to exact Git commit SHAs, indexing only supported source files so all reviews and findings are deterministic.",
-      hint: "👉 Click 'Preview Import Dialog' to see how new repositories are connected.",
-      actionText: "Preview Import Dialog",
-      action: () => {
-        changeWorkspace("demo-alpha")
-        setView("Workspaces")
-        openModal("repository")
-        setTourStep(3)
-      },
-    },
-    {
-      step: 4,
-      tag: "IMPORT GITHUB REPOSITORY",
-      title: "Import GitHub Repository",
-      body: "Agencies connect client repositories using fine-grained Personal Access Tokens or public repo URLs. In this interactive demo, repository setup and indexing are safely simulated so you can test without credentials.",
-      hint: "👉 Click 'Inspect PR #128' to see an active code review.",
-      actionText: "Inspect PR #128",
-      action: () => {
-        closeModal()
-        setView("Code reviews")
-        openReview("demo-review")
-        setTourStep(4)
-      },
-    },
-    {
-      step: 5,
-      tag: "CODE REVIEW",
-      title: "Human-in-the-Loop PR Review",
-      body: "PR #128 ('Add client account endpoint') was scanned against repository rules. Crucially, Stackwise never auto-merges or runs untrusted scripts: engineers review evidence and record an explicit 'Approve' or 'Request changes' decision.",
-      hint: "👉 Click 'Inspect TLS Finding' to jump straight into the security finding.",
-      actionText: "Inspect TLS Finding",
-      action: () => {
-        setView("Code reviews")
-        openReview("demo-review", "demo-f2")
-        setTourStep(5)
-      },
-    },
-    {
-      step: 6,
-      tag: "FINDINGS & EVIDENCE",
-      title: "Source Evidence & Patch Previews",
-      body: "Every finding links to exact file line numbers. For the finding 'TLS certificate verification is disabled' (auth/routes.py:11-17), inspect the literal source file, view the diff, and preview the generated patch before making your call.",
-      hint: "👉 Click 'Next: Ask Your Code' to see natural language code questions.",
-      actionText: "Next: Ask Codebase",
-      action: () => {
-        setReviewId("")
-        setReview(null)
-        changeWorkspace("demo-alpha")
-        setView("Workspaces")
-        setTourStep(6)
-      },
-    },
-    {
-      step: 7,
-      tag: "ASK YOUR CODE",
-      title: "Ask Your Codebase (CodeRAG)",
-      body: "Engineers and project managers can ask technical questions in natural language. Stackwise performs lexical CodeRAG across the indexed snapshot to return answers backed by exact source citations, without executing code.",
-      hint: "👉 Click 'Ask Sample Question' or type your own question.",
-      actionText: "Ask Sample Question",
-      action: () => {
-        setQuestion("How is account ownership checked?")
-      },
-    },
-  ]
+  const runTourAction = (stepIndex: number) => {
+    if (stepIndex === 0) {
+      setTourStep(1)
+      setView("Overview")
+    } else if (stepIndex === 1) {
+      changeWorkspace("demo-alpha")
+      setView("Workspaces")
+      setTourStep(2)
+    } else if (stepIndex === 2) {
+      changeWorkspace("demo-alpha")
+      setView("Workspaces")
+      openModal("repository")
+      setTourStep(3)
+    } else if (stepIndex === 3) {
+      closeModal()
+      setView("Code reviews")
+      openReview("demo-review")
+      setTourStep(4)
+    } else if (stepIndex === 4) {
+      setView("Code reviews")
+      openReview("demo-review", "demo-f2")
+      setTourStep(5)
+    } else if (stepIndex === 5) {
+      setReviewId("")
+      setReview(null)
+      changeWorkspace("demo-alpha")
+      setView("Workspaces")
+      setTourStep(6)
+    } else if (stepIndex === 6) {
+      setQuestion("How is account ownership checked?")
+    }
+  }
 
   const handleTourNext = () => {
     const next = (tourStep ?? -1) + 1
@@ -583,10 +595,24 @@ export default function StackwiseApp() {
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search)
     if (searchParams.get("demo") === "1") {
-      void load(true)
-        .then(() => setMode("demo"))
-        .catch(() => setMode("demo"))
-      return
+      let cancelled = false
+      Promise.resolve()
+        .then(() => load(true))
+        .then(() => {
+          if (!cancelled) {
+            setMode("demo")
+            startDemoTourIfUnseen()
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setMode("demo")
+            startDemoTourIfUnseen()
+          }
+        })
+      return () => {
+        cancelled = true
+      }
     }
 
     const controller = new AbortController()
@@ -611,7 +637,7 @@ export default function StackwiseApp() {
         }
       })
     return () => controller.abort()
-  }, [load])
+  }, [load, startDemoTourIfUnseen])
 
   // Refresh status only. Provider calls and explicit retries are never triggered by polling.
   useEffect(() => {
@@ -944,6 +970,7 @@ export default function StackwiseApp() {
               void perform("Opening sample portfolio…", async () => {
                 await load(true)
                 setMode("demo")
+                startDemoTourIfUnseen()
               })
             }
           >
@@ -1119,8 +1146,15 @@ export default function StackwiseApp() {
                   {
                     Overview:
                       "One clear view of what needs your team’s attention.",
+                    Analytics:
+                      "Inspect repository coverage, security findings, review outcomes and dependency risks.",
+                    "Security Center":
+                      "Triage security findings, inspect redacted evidence and review dependency advisories.",
                     Workspaces:
                       "Keep every client’s code, context and priorities together.",
+                    CodeGraph: "Explore indexed file and symbol relationships in a dedicated workspace.",
+                    "AI Assistant":
+                      "Ask technical questions about indexed repositories with source-code citations.",
                     "Code reviews":
                       "Understand the change. Inspect the evidence. Make the call.",
                     Dependencies:
@@ -1134,7 +1168,7 @@ export default function StackwiseApp() {
               </p>
             </div>
             <div className="sw-heading-actions">
-              {view === "Overview" && (
+              {(view === "Overview" || view === "Analytics" || view === "Security Center") && (
                 <button
                   className="sw-btn sw-btn-outline sw-btn-small"
                   disabled={!!busy}
@@ -1205,7 +1239,10 @@ export default function StackwiseApp() {
               {busy}
             </div>
           )}
-          {view !== "Settings" && !reviewId && (
+          {view !== "Settings" &&
+            view !== "Analytics" &&
+            view !== "Security Center" &&
+            !reviewId && (
             <div
               id="sw-tour-workspace-filter"
               className={`sw-filter-row ${isDemo && tourStep === 1 ? "sw-tour-highlight" : ""}`}
@@ -1301,6 +1338,7 @@ export default function StackwiseApp() {
                   </div>
                 ))}
               </div>
+              <V3Analytics findings={findings} repos={repos} reviews={reviews} demo={isDemo} />
               <div className="sw-overview-grid">
                 <Panel
                   title={isDemo ? "Repository health trend" : "Review activity"}
@@ -1597,6 +1635,82 @@ export default function StackwiseApp() {
             </>
           )}
 
+          {view === "Analytics" && (
+            <AnalyticsDashboard
+              data={data}
+              workspace={workspace}
+              onWorkspaceChange={changeWorkspace}
+              demo={isDemo}
+              loading={!!busy}
+              error={error}
+              onRefresh={() =>
+                void perform("Refreshing portfolio…", async () => {
+                  await load(isDemo)
+                  setNotice("Portfolio refreshed.")
+                })
+              }
+            />
+          )}
+
+          {view === "Security Center" && (
+            <SecurityCenter
+              data={data}
+              workspace={workspace}
+              onWorkspaceChange={changeWorkspace}
+              demo={isDemo}
+              canWrite={canWrite}
+              loading={!!busy}
+              error={error}
+              onRefresh={() =>
+                void perform("Refreshing security findings…", async () => {
+                  await load(isDemo)
+                  setNotice("Security Center refreshed.")
+                })
+              }
+              onDecision={updateFinding}
+            />
+          )}
+
+          {view === "CodeGraph" && (
+            <Panel title="Dependency explorer" hint={isDemo ? "Demo mode: illustrative relationships, not live repository analysis." : "Relationships are extracted from the selected repository’s indexed commit."}>
+              {repos.length ? (
+                <div className="sw-dedicated-graph">
+                  <label htmlFor="sw-graph-repository">Repository</label>
+                  <select id="sw-graph-repository" value={repos.some(r => r.id === askRepo) ? askRepo : repos[0].id} onChange={e => setAskRepo(e.target.value)}>
+                    {repos.map(r => <option key={r.id} value={r.id}>{r.full_name}</option>)}
+                  </select>
+                  <CodeGraph key={repos.some(r => r.id === askRepo) ? askRepo : repos[0].id} repoId={repos.some(r => r.id === askRepo) ? askRepo : repos[0].id} demo={isDemo} />
+                </div>
+              ) : <Empty title="No matching repositories">Select a workspace containing an indexed repository, or connect one in Workspaces.</Empty>}
+            </Panel>
+          )}
+
+          {view === "AI Assistant" && (
+            <Panel
+              title="AI repository assistant"
+              hint={
+                isDemo
+                  ? "Demo mode: simulated responses with illustrative citations."
+                  : "Answers use source citations from the selected repository’s indexed commit."
+              }
+            >
+              <AiAssistant
+                key={isDemo ? "demo" : "live"}
+                repos={repos}
+                selectedRepoId={
+                  repos.some((r) => r.id === askRepo)
+                    ? askRepo
+                    : repos[0]?.id ?? ""
+                }
+                onSelectRepo={setAskRepo}
+                demo={isDemo}
+                canWrite={canWrite}
+                csrf={user?.csrf}
+                demoFindings={data.findings}
+              />
+            </Panel>
+          )}
+
           {view === "Workspaces" && (
             <>
               <div className="sw-workspace-cards">
@@ -1740,13 +1854,14 @@ export default function StackwiseApp() {
               </Panel>
               {!!repos.length && (
                 <Panel
-                  title="Ask your codebase"
-                  hint="Answers use source citations from this repository’s indexed commit. Lexical CodeRAG; no scripts are executed."
+                  title="AI code assistant"
+                  hint="Answers use source citations from this repository’s indexed commit. Hybrid-capable CodeRAG; no scripts are executed."
                 >
                   <div
                     id="sw-tour-ask-code"
                     className={isDemo && tourStep === 6 ? "sw-tour-highlight" : ""}
                   >
+                    <div className="sw-v3-assistant-intro"><strong>Ask with evidence</strong><p>{isDemo ? "Fixed sample response to illustrate citations — no live AI request." : "Ask about the selected indexed repository. Every request is independent."}</p><div>{(isDemo ? ["How is account ownership checked?"] : ["How is account ownership checked?", "Where are network requests made?", "Which functions call the account service?"]).map(prompt => <button key={prompt} type="button" onClick={() => {contextVersion.current++;setQuestion(prompt);setAnswer(null)}}>{prompt}</button>)}</div></div>
                     <form
                       className="sw-ask-form"
                       onSubmit={(e) => {
@@ -1813,10 +1928,13 @@ export default function StackwiseApp() {
                         Ask code <ArrowRight size={15} />
                       </button>
                     </form>
+                    <button type="button" className="sw-btn sw-btn-outline" onClick={() => navigate("CodeGraph")}>Explore interactive CodeGraph <ArrowRight size={14} /></button>
                     {answer && (
                       <div className="sw-answer">
-                        <Badge>{label(answer.status)}</Badge>
+                        <div className="sw-v3-answer-heading"><strong>{isDemo ? "Sample response" : "Code assistant"}</strong><Badge>{label(answer.status)}</Badge></div>
+                        <div className="sw-v3-user-question">{question}</div>
                         <p>{answer.answer}</p>
+                        <h4>Source evidence ({answer.citations.length})</h4>
                         {answer.citations.map((e, i) => (
                           <EvidenceBlock evidence={e} key={i} />
                         ))}
@@ -2161,7 +2279,16 @@ export default function StackwiseApp() {
                     disabled={!!busy}
                     onClick={() =>
                       void perform("Closing session…", async () => {
-                        if (!isDemo) await mutate("logout")
+                        if (!isDemo) {
+                          await mutate("logout")
+                          try {
+                            window.localStorage.removeItem(
+                              "stackwise:ai-assistant:v1:live"
+                            )
+                          } catch {
+                            // Ignore storage errors on sign-out.
+                          }
+                        }
                         setData(EMPTY)
                         setReview(null)
                         setReport(null)
@@ -2661,7 +2788,7 @@ export default function StackwiseApp() {
           aria-label="Interactive Demo Tour"
         >
           <div className="sw-tour-progress" aria-hidden="true">
-            {tourSteps.map((_, idx) => (
+            {TOUR_STEPS.map((_, idx) => (
               <div
                 key={idx}
                 className={`sw-tour-progress-bar ${idx <= tourStep ? "active" : ""}`}
@@ -2672,7 +2799,7 @@ export default function StackwiseApp() {
             <div className="sw-tour-badge">
               <Sparkles size={12} />
               <span>
-                GUIDED TOUR · STEP {tourStep + 1} OF {tourSteps.length}
+                GUIDED TOUR · STEP {tourStep + 1} OF {TOUR_STEPS.length}
               </span>
             </div>
             <button
@@ -2694,8 +2821,8 @@ export default function StackwiseApp() {
                   <Sparkles size={13} />
                   <span>AGENCY MAINTENANCE DESK</span>
                 </div>
-                <h3>{tourSteps[tourStep].title}</h3>
-                <p className="sw-tour-lead">{tourSteps[tourStep].body}</p>
+                <h3>{TOUR_STEPS[tourStep].title}</h3>
+                <p className="sw-tour-lead">{TOUR_STEPS[tourStep].body}</p>
                 <div className="sw-tour-features">
                   <div className="sw-tour-feature">
                     <span className="sw-tour-feature-bullet">1</span>
@@ -2728,26 +2855,26 @@ export default function StackwiseApp() {
               </div>
             ) : (
               <>
-                <div className="sw-tour-step-tag">{tourSteps[tourStep].tag}</div>
-                <h3>{tourSteps[tourStep].title}</h3>
-                <p>{tourSteps[tourStep].body}</p>
+                <div className="sw-tour-step-tag">{TOUR_STEPS[tourStep].tag}</div>
+                <h3>{TOUR_STEPS[tourStep].title}</h3>
+                <p>{TOUR_STEPS[tourStep].body}</p>
               </>
             )}
-            {tourSteps[tourStep].hint && (
+            {TOUR_STEPS[tourStep].hint && (
               <div className="sw-tour-hint" role="status">
                 <Info size={14} />
-                <span>{tourSteps[tourStep].hint}</span>
+                <span>{TOUR_STEPS[tourStep].hint}</span>
               </div>
             )}
-            {tourSteps[tourStep].actionText && (
+            {TOUR_STEPS[tourStep].actionText && (
               <button
                 type="button"
                 className="sw-btn sw-btn-outline sw-btn-small sw-tour-action-btn"
                 onClick={() => {
-                  tourSteps[tourStep].action?.()
+                  runTourAction(tourStep)
                 }}
               >
-                {tourSteps[tourStep].actionText} <ArrowRight size={13} />
+                {TOUR_STEPS[tourStep].actionText} <ArrowRight size={13} />
               </button>
             )}
           </div>
@@ -2771,7 +2898,7 @@ export default function StackwiseApp() {
               >
                 <ArrowLeft size={13} /> Back
               </button>
-              {tourStep < tourSteps.length - 1 ? (
+              {tourStep < TOUR_STEPS.length - 1 ? (
                 <button
                   type="button"
                   className="sw-btn sw-btn-green sw-btn-small"

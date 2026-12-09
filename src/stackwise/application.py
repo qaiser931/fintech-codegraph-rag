@@ -17,6 +17,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from .analysis import answer, retrieve
+from .codegraph import graph_view
 from .demo import demo_data
 from .security import (COOKIE, OAUTH_COOKIE, check_origin, digest, identity,
                        repository_name, seal, unseal, webhook_valid,
@@ -55,6 +56,8 @@ async def boundary(request: Request, call_next):
     response.headers["Cache-Control"] = "no-store, private"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
 
 
@@ -173,12 +176,12 @@ def session(request: Request):
 
 @app.get("/api/auth/github")
 def github_login(request: Request):
-    client_id = os.getenv("GITHUB_CLIENT_ID", "")
-    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "")
+    client_id = os.getenv("GITHUB_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
     if not client_id or not client_secret:
         return RedirectResponse("/dashboard?auth_error=github_not_configured", status_code=302)
     state = secrets.token_urlsafe(32)
-    app_url = os.getenv("STACKWISE_APP_URL", "").rstrip("/")
+    app_url = os.getenv("STACKWISE_APP_URL", "").strip().rstrip("/")
     if not app_url:
         app_url = str(request.base_url).rstrip("/")
     redirect_uri = f"{app_url}/api/auth/github/callback"
@@ -217,12 +220,12 @@ def github_callback(request: Request):
     if not code or not state or not cookie_state or not secrets.compare_digest(state, cookie_state):
         return RedirectResponse("/dashboard?auth_error=invalid_oauth_state", status_code=302)
 
-    client_id = os.getenv("GITHUB_CLIENT_ID", "")
-    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "")
+    client_id = os.getenv("GITHUB_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
     if not client_id or not client_secret:
         return RedirectResponse("/dashboard?auth_error=github_not_configured", status_code=302)
 
-    app_url = os.getenv("STACKWISE_APP_URL", "").rstrip("/")
+    app_url = os.getenv("STACKWISE_APP_URL", "").strip().rstrip("/")
     if not app_url:
         app_url = str(request.base_url).rstrip("/")
     redirect_uri = f"{app_url}/api/auth/github/callback"
@@ -587,6 +590,17 @@ def patch(finding_id: str, request: Request):
         if not row.patch:
             raise HTTPException(404, "No source-validated patch preview is available for this finding.")
         return PlainTextResponse(row.patch, headers={"Content-Disposition": f'attachment; filename="stackwise-{row.id}.diff"'})
+
+
+@app.get("/api/repositories/{repo_id}/graph")
+def repository_graph(repo_id: str, request: Request):
+    user = identity(request)
+    with database()() as db:
+        repo = owned(db, Repository, repo_id, user)
+        if not repo.snapshot:
+            raise HTTPException(409, "Index this repository before viewing its graph.")
+        snapshot = repo.snapshot
+    return graph_view(snapshot)
 
 
 @app.post("/api/repositories/{repo_id}/ask")

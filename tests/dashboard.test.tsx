@@ -278,3 +278,18 @@ test("A live answer arriving after a workspace switch is discarded", async () =>
     expect(screen.queryByText("OUTDATED CLIENT ALPHA ANSWER")).toBeNull()
   )
 })
+
+
+test("Dedicated CodeGraph navigation exposes demo graph and interactive controls", async () => {
+  mockDemo()
+  render(<StackwiseApp />)
+  await screen.findByRole("heading", { name: "Agency overview" })
+  await navigate("CodeGraph")
+  await screen.findByRole("heading", { name: "CodeGraph" })
+  expect(screen.getByText(/Illustrative graph — not derived/)).toBeTruthy()
+  expect(screen.getByLabelText("Repository")).toBeTruthy()
+  await userEvent.selectOptions(screen.getByLabelText("Focus graph node"), "route")
+  expect(screen.getByText(/Selected: auth\/routes.py:get_account/)).toBeTruthy()
+  await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+  expect(screen.queryByText(/Selected: auth\/routes.py:get_account/)).toBeNull()
+})

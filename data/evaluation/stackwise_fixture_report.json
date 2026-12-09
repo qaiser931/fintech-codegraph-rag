@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-10-15T06:31:10.956525+00:00",
+  "generated_utc": "2026-12-08T18:59:23.912325+00:00",
   "scope": "Nine authored Python static-pattern fixtures and three sample-repository retrieval questions. No live model quality benchmark or proof of production accuracy.",
   "static": {
     "true_positive_cases": 4,
@@ -11,63 +11,63 @@
         "expected_pattern_risk": true,
         "finding_count": 1,
         "matched_label": true,
-        "elapsed_ms": 2.543
+        "elapsed_ms": 2.461
       },
       {
         "case": "sql-interpolation",
         "expected_pattern_risk": true,
         "finding_count": 1,
         "matched_label": true,
-        "elapsed_ms": 0.193
+        "elapsed_ms": 0.279
       },
       {
         "case": "shell-call",
         "expected_pattern_risk": true,
         "finding_count": 1,
         "matched_label": true,
-        "elapsed_ms": 0.144
+        "elapsed_ms": 0.196
       },
       {
         "case": "dynamic-eval",
         "expected_pattern_risk": true,
         "finding_count": 1,
         "matched_label": true,
-        "elapsed_ms": 0.141
+        "elapsed_ms": 0.149
       },
       {
         "case": "tls-on",
         "expected_pattern_risk": false,
         "finding_count": 0,
         "matched_label": true,
-        "elapsed_ms": 0.099
+        "elapsed_ms": 0.191
       },
       {
         "case": "bound-sql",
         "expected_pattern_risk": false,
         "finding_count": 0,
         "matched_label": true,
-        "elapsed_ms": 0.109
+        "elapsed_ms": 0.208
       },
       {
         "case": "shell-off",
         "expected_pattern_risk": false,
         "finding_count": 0,
         "matched_label": true,
-        "elapsed_ms": 0.109
+        "elapsed_ms": 0.169
       },
       {
         "case": "literal-example",
         "expected_pattern_risk": false,
         "finding_count": 0,
         "matched_label": true,
-        "elapsed_ms": 0.08
+        "elapsed_ms": 0.13
       },
       {
         "case": "comment-example",
         "expected_pattern_risk": false,
         "finding_count": 0,
         "matched_label": true,
-        "elapsed_ms": 0.08
+        "elapsed_ms": 0.126
       }
     ]
   },
@@ -79,10 +79,11 @@
         "expected_file": "auth/routes.py",
         "top_3_files": [
           "auth/routes.py",
-          "services/accounts.py"
+          "services/accounts.py",
+          "auth/routes.py"
         ],
         "hit_at_3": true,
-        "elapsed_ms": 0.252
+        "elapsed_ms": 0.722
       },
       {
         "question": "fetch_account balance",
@@ -93,16 +94,18 @@
           "auth/routes.py"
         ],
         "hit_at_3": true,
-        "elapsed_ms": 0.222
+        "elapsed_ms": 0.551
       },
       {
         "question": "test_account_shape",
         "expected_file": "tests/test_accounts.py",
         "top_3_files": [
-          "tests/test_accounts.py"
+          "tests/test_accounts.py",
+          "tests/test_accounts.py",
+          "services/accounts.py"
         ],
         "hit_at_3": true,
-        "elapsed_ms": 0.185
+        "elapsed_ms": 0.527
       }
     ]
   },

@@ -41,12 +41,17 @@ def redact(text):
     text = re.sub(r"-----BEGIN [^-\n]*PRIVATE KEY-----.*?-----END [^-\n]*PRIVATE KEY-----",
                   lambda m: "\n".join("[REDACTED PRIVATE KEY]" for _ in m.group().split("\n")), text, flags=re.S)
     patterns = [r"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b",
-                r"\b(?:gsk_|sk-)[A-Za-z0-9_-]{20,}\b", r"\bAKIA[A-Z0-9]{16}\b",
-                r"(?i)(?<=bearer )[A-Za-z0-9._~+/=-]{12,}"]
+                r"\b(?:gsk_|sk-|sk_live_|sk_test_|pk_live_|pk_test_|rk_live_|rk_test_)[A-Za-z0-9_-]{16,}\b",
+                r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
+                r"\b(?:xox[baprs]-[A-Za-z0-9-]{10,}|AIza[A-Za-z0-9_-]{35}|npm_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,})\b",
+                r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b",
+                r"(?i)(?<=bearer )[A-Za-z0-9._~+/=-]{12,}",
+                r"(?i)(?<=basic )[A-Za-z0-9+/=]{12,}"]
     for pattern in patterns:
         text = re.sub(pattern, "[REDACTED]", text)
-    text = re.sub(r"(?im)((?:[\w-]*(?:password|secret|api[_-]?key|access[_-]?token)[\w-]*)\s*[=:]\s*)([\"'])([^\n\"']{6,})\2",
+    text = re.sub(r"(?im)((?:[\w-]*(?:password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|private[_-]?key|client[_-]?secret|signing[_-]?secret|webhook[_-]?secret)[\w-]*)\s*[=:]\s*)([\"'])([^\n\"']{6,})\2",
                   lambda m: m[1] + m[2] + "[REDACTED]" + m[2], text)
+    text = re.sub(r"(?im)^(\s*(?:export\s+)?[A-Z0-9_]*(?:PASSWORD|PASSWD|SECRET|API_KEY|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_TOKEN|CLIENT_SECRET|SIGNING_SECRET|WEBHOOK_SECRET)[A-Z0-9_]*\s*=\s*)([^\s\"'#$][^\s#]{5,})", r"\1[REDACTED]", text)
     # Hide credentials in database/service URLs.
     text = re.sub(r"([a-zA-Z][a-zA-Z0-9+.-]*://)[^\s/@:]+:[^\s/@]+@", r"\1[REDACTED]@", text)
     return text

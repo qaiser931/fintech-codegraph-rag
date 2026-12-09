@@ -1,0 +1,3 @@
+# Phase 2: graph-assisted retrieval
+Python AST graph identifies repository-local imports and simple top-level function calls (including imported functions and constructors). Retrieval preserves lexical ranking except for at most one directly related excerpt; citations remain pinned to source lines and SHA. Relationships are static approximations, not runtime traces or verified impact analysis. Dynamic dispatch, class methods, rebinding, complex scoping, and other languages are not fully resolved. No vector database or graph UI is included. No new dependencies.
+Tests: 69 passed, 1 failed due to missing vercel module; queue delivery suite excluded for the same dependency. Frontend and live deployment not tested.
