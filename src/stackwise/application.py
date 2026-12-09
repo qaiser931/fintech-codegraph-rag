@@ -176,12 +176,12 @@ def session(request: Request):
 
 @app.get("/api/auth/github")
 def github_login(request: Request):
-    client_id = os.getenv("GITHUB_CLIENT_ID", "")
-    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "")
+    client_id = os.getenv("GITHUB_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
     if not client_id or not client_secret:
         return RedirectResponse("/dashboard?auth_error=github_not_configured", status_code=302)
     state = secrets.token_urlsafe(32)
-    app_url = os.getenv("STACKWISE_APP_URL", "").rstrip("/")
+    app_url = os.getenv("STACKWISE_APP_URL", "").strip().rstrip("/")
     if not app_url:
         app_url = str(request.base_url).rstrip("/")
     redirect_uri = f"{app_url}/api/auth/github/callback"
@@ -220,12 +220,12 @@ def github_callback(request: Request):
     if not code or not state or not cookie_state or not secrets.compare_digest(state, cookie_state):
         return RedirectResponse("/dashboard?auth_error=invalid_oauth_state", status_code=302)
 
-    client_id = os.getenv("GITHUB_CLIENT_ID", "")
-    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "")
+    client_id = os.getenv("GITHUB_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
     if not client_id or not client_secret:
         return RedirectResponse("/dashboard?auth_error=github_not_configured", status_code=302)
 
-    app_url = os.getenv("STACKWISE_APP_URL", "").rstrip("/")
+    app_url = os.getenv("STACKWISE_APP_URL", "").strip().rstrip("/")
     if not app_url:
         app_url = str(request.base_url).rstrip("/")
     redirect_uri = f"{app_url}/api/auth/github/callback"

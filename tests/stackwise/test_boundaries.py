@@ -699,3 +699,38 @@ def test_graph_route_requires_session_and_is_scoped(client):
     assert result.json()['sha'] == SHA
     assert result.headers['x-frame-options'] == 'DENY'
     assert client.get('/api/repositories/missing/graph').status_code == 404
+
+
+def test_github_oauth_strips_env_whitespace(client, monkeypatch):
+    monkeypatch.setenv("GITHUB_CLIENT_ID", "  gh-client-123 \n")
+    monkeypatch.setenv("GITHUB_CLIENT_SECRET", "\tgh-secret-456  ")
+    monkeypatch.setenv("STACKWISE_APP_URL", " http://testserver/ ")
+
+    res = client.get("/api/auth/github", follow_redirects=False)
+    assert res.status_code == 302
+    assert "client_id=gh-client-123" in res.headers["location"]
+    assert "redirect_uri=http%3A%2F%2Ftestserver%2Fapi%2Fauth%2Fgithub%2Fcallback" in res.headers["location"]
+
+    state_cookie = res.cookies.get("sw_oauth_state")
+    assert state_cookie
+
+    captured = {}
+
+    class WhitespaceCheckTransport(httpx.BaseTransport):
+        def handle_request(self, req: httpx.Request) -> httpx.Response:
+            url = str(req.url)
+            if "login/oauth/access_token" in url:
+                captured["body"] = req.read().decode()
+                return httpx.Response(200, json={"access_token": "gho_trimmed_token"})
+            if "api.github.com/user" in url:
+                return httpx.Response(200, json={"id": 4242, "login": "trimuser", "name": "Trim User"})
+            return httpx.Response(404)
+
+    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: httpx.Client(transport=WhitespaceCheckTransport()))
+    client.cookies.set("sw_oauth_state", state_cookie)
+    cb = client.get(f"/api/auth/github/callback?code=good&state={state_cookie}", follow_redirects=False)
+    assert cb.status_code == 302
+    assert "/dashboard?signed_in=1" in cb.headers["location"]
+    assert "client_id=gh-client-123" in captured["body"]
+    assert "client_secret=gh-secret-456" in captured["body"]
+    assert "redirect_uri=http%3A%2F%2Ftestserver%2Fapi%2Fauth%2Fgithub%2Fcallback" in captured["body"]
