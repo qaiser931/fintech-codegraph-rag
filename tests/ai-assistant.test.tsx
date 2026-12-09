@@ -150,32 +150,44 @@ test("Live AI Assistant renders loading state, citations, code blocks, copy cont
     "def get_account(user_id):\n    return fetch_account(user_id)"
   )
 
+  const thread = () => screen.getByRole("log", { name: "Conversation messages" })
+
   // Switch repository: conversation history is isolated
   await userEvent.selectOptions(repoSelect, secondRepo.id)
-  expect(screen.queryByText("How is get_account implemented?")).toBeNull()
+  expect(
+    within(thread()).queryByText("How is get_account implemented?")
+  ).toBeNull()
   expect(
     screen.getByText(/No conversations yet for this repository/)
   ).toBeTruthy()
 
   // Switch back: original repository conversation is preserved
   await userEvent.selectOptions(repoSelect, firstRepoId)
-  expect(screen.getByText("How is get_account implemented?")).toBeTruthy()
+  expect(
+    within(thread()).getByText("How is get_account implemented?")
+  ).toBeTruthy()
 
   // New conversation and Clear conversation controls
   await userEvent.click(
     screen.getByRole("button", { name: "New conversation" })
   )
-  expect(screen.queryByText("How is get_account implemented?")).toBeNull()
+  expect(
+    within(thread()).queryByText("How is get_account implemented?")
+  ).toBeNull()
 
   // Select the first conversation from history and clear it
   await userEvent.click(
     screen.getByRole("button", { name: /How is get_account implemented\?/ })
   )
-  expect(screen.getByText("How is get_account implemented?")).toBeTruthy()
+  expect(
+    within(thread()).getByText("How is get_account implemented?")
+  ).toBeTruthy()
   await userEvent.click(
     screen.getByRole("button", { name: "Clear conversation" })
   )
-  expect(screen.queryByText("How is get_account implemented?")).toBeNull()
+  expect(
+    within(thread()).queryByText("How is get_account implemented?")
+  ).toBeNull()
 })
 
 test("Live AI Assistant surfaces backend error states cleanly", async () => {

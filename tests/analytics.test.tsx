@@ -147,7 +147,12 @@ test("Analytics sidebar view renders KPIs, filters, empty states, and CSV export
   expect(within(kpiRegion).getByText("Dependency risks")).toBeTruthy()
 
   // Toggle comparison mode
-  await userEvent.click(screen.getByRole("button", { name: "Workspaces" }))
+  const comparisonToggle = screen.getByRole("group", {
+    name: "Comparison grouping",
+  })
+  await userEvent.click(
+    within(comparisonToggle).getByRole("button", { name: "Workspaces" })
+  )
   expect(screen.getByRole("columnheader", { name: "Workspace" })).toBeTruthy()
 
   // Date filter to Last 7 days on older demo timestamps triggers honest unavailable trend state
