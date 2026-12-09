@@ -726,7 +726,8 @@ def test_github_oauth_strips_env_whitespace(client, monkeypatch):
                 return httpx.Response(200, json={"id": 4242, "login": "trimuser", "name": "Trim User"})
             return httpx.Response(404)
 
-    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: httpx.Client(transport=WhitespaceCheckTransport()))
+    real_client = httpx.Client
+    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: real_client(transport=WhitespaceCheckTransport()))
     client.cookies.set("sw_oauth_state", state_cookie)
     cb = client.get(f"/api/auth/github/callback?code=good&state={state_cookie}", follow_redirects=False)
     assert cb.status_code == 302
