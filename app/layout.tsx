@@ -9,9 +9,15 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: "Stackwise — Know which repository needs you next.",
+  title: "Stackwise — AI-Powered Repository Intelligence & Evidence-Led Code Review",
   description:
-    "An evidence-led maintenance desk for agencies. Review pull requests, watch dependencies and create client-ready reports.",
+    "Analyze repositories, explore CodeGraph dependencies, query code with cited AI, and triage security findings across isolated workspaces.",
+  openGraph: {
+    title: "Stackwise — Repository Intelligence Backed by Source Evidence",
+    description:
+      "CodeGraph dependency exploration, cited AI Assistant, portfolio Analytics, and Security Center for software agencies and engineering teams.",
+    type: "website",
+  },
 }
 export default function RootLayout({
   children,

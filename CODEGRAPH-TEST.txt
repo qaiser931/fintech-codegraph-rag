@@ -1,0 +1,4 @@
+CodeGraph dedicated page patch (apply on your already upgraded V3 folder).
+Back up the four files before replacing. This patch deliberately excludes package.json and lockfiles to preserve your Next.js upgrade. No dependency installation needed if V3 runs.
+Stop dev server, extract into project root, replace files. Run npm run typecheck, npm test -- tests/dashboard.test.tsx, npm run dev:ui -- --port 3005. Open http://localhost:3005/dashboard?demo=1. Select CodeGraph from sidebar. Check graph appears, choose node, search, zoom, reset, workspace/repository switch. Demo graph is illustrative and fixed. Live graph requires backend and indexed Python repo; not verified here.
+Validation here: TypeScript transpile syntax diagnostics zero for three TSX files; CSS parsed. Full typecheck, Vitest and browser not run (project dependencies absent).

@@ -17,6 +17,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from .analysis import answer, retrieve
+from .codegraph import graph_view
 from .demo import demo_data
 from .security import (COOKIE, OAUTH_COOKIE, check_origin, digest, identity,
                        repository_name, seal, unseal, webhook_valid,
@@ -55,6 +56,8 @@ async def boundary(request: Request, call_next):
     response.headers["Cache-Control"] = "no-store, private"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
 
 
@@ -587,6 +590,17 @@ def patch(finding_id: str, request: Request):
         if not row.patch:
             raise HTTPException(404, "No source-validated patch preview is available for this finding.")
         return PlainTextResponse(row.patch, headers={"Content-Disposition": f'attachment; filename="stackwise-{row.id}.diff"'})
+
+
+@app.get("/api/repositories/{repo_id}/graph")
+def repository_graph(repo_id: str, request: Request):
+    user = identity(request)
+    with database()() as db:
+        repo = owned(db, Repository, repo_id, user)
+        if not repo.snapshot:
+            raise HTTPException(409, "Index this repository before viewing its graph.")
+        snapshot = repo.snapshot
+    return graph_view(snapshot)
 
 
 @app.post("/api/repositories/{repo_id}/ask")

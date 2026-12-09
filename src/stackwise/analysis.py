@@ -16,6 +16,8 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .security import redact, safe_path
+from .codegraph import related_documents
+from .semantic import semantic_scores
 
 
 def documents(snapshot):
@@ -31,9 +33,19 @@ def documents(snapshot):
             except (SyntaxError, RecursionError):
                 pass
         # Text windows also index contracts, tests and non-Python languages.
-        if not spans:
-            spans = [(start + 1, min(start + 60, len(lines)), PurePosixPath(path).name)
-                     for start in range(0, len(lines), 50)]
+        # Cover module-level code and long function tails, without duplicating
+        # lines already covered by symbol excerpts.
+        covered = {line for start, end, _ in spans for line in range(start, end + 1)}
+        start = 1
+        while start <= len(lines):
+            if start in covered:
+                start += 1
+                continue
+            end = start
+            while end < len(lines) and end - start < 59 and end + 1 not in covered:
+                end += 1
+            spans.append((start, end, PurePosixPath(path).name))
+            start = end + 1
         for start, end, symbol in spans:
             result.append({"path": path, "symbol": symbol, "start": start, "end": end,
                            "sha": snapshot["sha"], "text": "\n".join(lines[start - 1:end])})
@@ -41,10 +53,13 @@ def documents(snapshot):
 
 
 def terms(text):
-    return re.findall(r"[a-z][a-z0-9_]{1,}", re.sub(r"([a-z])([A-Z])", r"\1 \2", text).lower())
+    words = re.findall(r"[a-z][a-z0-9_]{1,}", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text).lower())
+    return words + [part for word in words if "_" in word for part in word.split("_") if len(part) > 1]
 
 
 def retrieve(snapshot, question, limit=6):
+    if limit <= 0:
+        return []
     docs = documents(snapshot)
     query, counts = set(terms(question)), [Counter(terms(d["path"] + " " + d["symbol"] + " " + d["text"])) for d in docs]
     if not docs:
@@ -53,14 +68,39 @@ def retrieve(snapshot, question, limit=6):
     average = sum(sum(c.values()) for c in counts) / len(counts)
     scored = []
     for doc, count in zip(docs, counts):
+        length = sum(count.values())
         score = sum(math.log(1 + (len(docs) - df[t] + .5) / (df[t] + .5)) *
-                    (count[t] * 2.2) / (count[t] + 1.2 * (.25 + .75 * sum(count.values()) / max(average, 1)))
-                    for t in query if count[t])
+                    (count[t] * 2.2) / (count[t] + 1.2 * (.25 + .75 * length / max(average, 1)))
+                    for t in sorted(query) if count[t])
         if score:
             scored.append((score, doc))
     scored.sort(key=lambda x: (-x[0], x[1]["path"], x[1]["start"]))
-    return [{**d, "id": f"C{i + 1}", "score": round(score, 3), "retrieval": "lexical_bm25"}
-            for i, (score, d) in enumerate(scored[:limit])]
+    method = "lexical_bm25"
+    semantic = semantic_scores(docs, question)
+    if semantic is not None and len(semantic) == len(docs):
+        # Reciprocal rank fusion avoids treating BM25 and cosine scales as comparable.
+        key = lambda d: (d["path"], d["start"], d["end"], d["symbol"])
+        ranks = {key(d): 1 / (60 + rank) for rank, (_, d) in enumerate(scored, 1)}
+        candidates = sorted(((v, d) for v, d in zip(semantic, docs) if math.isfinite(v) and v >= .25),
+                            key=lambda x: (-x[0], key(x[1])))
+        for rank, (_, d) in enumerate(candidates, 1):
+            ranks[key(d)] = ranks.get(key(d), 0) + 1 / (60 + rank)
+        if candidates:
+            scored = sorted(((ranks[key(d)], d) for d in docs if key(d) in ranks),
+                            key=lambda x: (-x[0], key(x[1])))
+            method = "hybrid_rrf"
+    # Preserve the strongest lexical matches; reserve at most one slot for
+    # a directly related source excerpt, without inventing citation content.
+    selected = [(score, doc, method) for score, doc in scored[:limit]]
+    if scored and limit >= 3:
+        key = lambda d: (d["path"], d["start"], d["end"], d["symbol"])
+        known = {key(d) for _, d, _ in selected}
+        for score, doc in related_documents(snapshot, docs, scored[:3]):
+            if key(doc) not in known:
+                selected = selected[:limit - 1] + [(score, doc, "graph_neighbor")]
+                break
+    return [{**d, "id": f"C{i + 1}", "score": round(score, 3), "retrieval": method}
+            for i, (score, d, method) in enumerate(selected)]
 
 
 def changed_lines(patch):
@@ -168,6 +208,16 @@ class AISuggestion(BaseModel):
     after: str = Field(default="", max_length=4000)
 
 
+def _redact_payload(value):
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, list):
+        return [_redact_payload(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _redact_payload(v) for k, v in value.items()}
+    return value
+
+
 def groq_json(system, payload):
     key = os.getenv("GROQ_API_KEY", "")
     if not key:
@@ -179,7 +229,7 @@ def groq_json(system, payload):
                                   "temperature": 0, "max_completion_tokens": 1600,
                                   "response_format": {"type": "json_object"},
                                   "messages": [{"role": "system", "content": system},
-                                               {"role": "user", "content": json.dumps(payload)}]})
+                                               {"role": "user", "content": json.dumps(_redact_payload(payload))}]})
         if response.status_code != 200:
             return None, f"provider_http_{response.status_code}"
         value = response.json()

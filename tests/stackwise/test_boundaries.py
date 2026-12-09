@@ -119,7 +119,7 @@ def test_client_isolation_every_record_and_mutation(client, role):
     data = client.get("/api/portfolio").json()
     assert [w["id"] for w in data["workspaces"]] == [a]
     assert data["reviews"] == data["findings"] == data["repositories"] == data["reports"] == []
-    for path in (f"reviews/{review}", f"reports/{report}", f"jobs/{job}", f"findings/{finding}/patch"):
+    for path in (f"reviews/{review}", f"reports/{report}", f"jobs/{job}", f"findings/{finding}/patch", f"repositories/{repo}/graph"):
         assert client.get("/api/" + path).status_code == 404
     for path, body in [(f"findings/{finding}", {"status": "resolved"}), (f"jobs/{job}/run", None),
                        (f"repositories/{repo}/ask", {"question": "What is private?"}),
@@ -687,3 +687,15 @@ def test_owner_session_with_foreign_or_missing_workspace(client):
     assert client.get("/api/session").json()["user"] is None
     client.cookies.set(COOKIE, token_missing)
     assert client.get("/api/session").json()["user"] is None
+
+
+def test_graph_route_requires_session_and_is_scoped(client):
+    assert client.get('/api/repositories/missing/graph').status_code == 401
+    login(client)
+    ws = workspace(client)
+    repo, *_ = seed(ws)
+    result = client.get(f'/api/repositories/{repo}/graph')
+    assert result.status_code == 200
+    assert result.json()['sha'] == SHA
+    assert result.headers['x-frame-options'] == 'DENY'
+    assert client.get('/api/repositories/missing/graph').status_code == 404

@@ -1,0 +1,9 @@
+import type { Finding, Repository, Review } from '@/lib/stackwise/types'
+export function V3Analytics({ findings, repos, reviews, demo }: { findings: Finding[]; repos: Repository[]; reviews: Review[]; demo: boolean }) {
+  const open = findings.filter(f => f.status === 'open')
+  const levels = ['critical','high','medium','low','other']
+  const counts = levels.map(level => open.filter(f => level === 'other' ? !levels.slice(0,4).includes(f.severity) : f.severity === level).length)
+  const indexed = repos.filter(r => r.status === 'indexed').length
+  const percentage = repos.length ? Math.round(100 * indexed / repos.length) : 0
+  return <section className="sw-v3-analytics" aria-label="Portfolio analytics"><header><div><h2>Portfolio intelligence</h2><p>{demo ? 'Illustrative demo records' : 'Counts from loaded records'} · current workspace and search filters</p></div><span>{demo ? 'Sample data' : 'Loaded data'}</span></header><div className="sw-v3-analytics-grid"><article><h3>Open findings by severity</h3>{levels.map((level,i) => <div className="sw-v3-meter" key={level}><span>{level}</span><div><i className={`sw-v3-${level}`} style={{width:`${open.length ? 100*counts[i]/open.length : 0}%`}} /></div><b>{counts[i]}</b></div>)}</article><article><h3>Repository coverage</h3><strong className="sw-v3-number">{percentage}%</strong><p>{indexed} of {repos.length} repositories indexed</p><progress value={indexed} max={repos.length || 1}/><p>{repos.reduce((sum,r) => sum + (r.file_count || 0),0)} recorded files</p></article><article><h3>Review records</h3><strong className="sw-v3-number">{reviews.length}</strong><p>Reviews in selected scope</p>{Object.entries(reviews.reduce<Record<string,number>>((acc,r) => {acc[r.status]=(acc[r.status] || 0)+1;return acc},{})).map(([status,count]) => <p key={status}>{status.replaceAll('_',' ')} <b>{count}</b></p>)}</article></div></section>
+}

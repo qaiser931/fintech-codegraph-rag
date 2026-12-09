@@ -3,626 +3,492 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   Building2,
   Check,
-  ChevronRight,
   Code2,
+  Cpu,
   FileCheck2,
+  GitBranch,
   GitPullRequest,
+  Landmark,
   Layers3,
   LockKeyhole,
-  Search,
+  Rocket,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react"
 import { StackwiseBrand } from "@/components/stackwise-brand"
-
-function GitHubIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-      />
-    </svg>
-  )
-}
+import {
+  FaqAccordion,
+  GitHubIcon,
+  LandingNav,
+  ProductShowcase,
+} from "@/components/landing-interactive"
 
 export default function HomePage() {
   return (
-    <div className="sw-site">
+    <div className="sw-site sw-lp">
       <a className="sw-skip" href="#main">
         Skip to content
       </a>
-      <header className="sw-site-nav">
-        <Link href="/" aria-label="Stackwise home">
-          <StackwiseBrand />
-        </Link>
-        <nav aria-label="Main navigation">
-          <a href="#audience">Who it&apos;s for</a>
-          <a href="#features">Features</a>
-          <a href="#workflow">How it works</a>
-          <a href="#principles">Our approach</a>
-        </nav>
-        <div className="sw-site-nav-actions">
-          <a
-            className="sw-btn sw-btn-github sw-btn-small"
-            href="/api/auth/github"
-            aria-label="Continue with GitHub"
-          >
-            <GitHubIcon size={15} />
-            <span>Sign in with GitHub</span>
-          </a>
-          <Link className="sw-btn sw-btn-dark sw-btn-small" href="/dashboard">
-            Open workspace <ArrowUpRight size={14} />
-          </Link>
-        </div>
-      </header>
-      <main id="main">
-        <section className="sw-hero">
-          <div className="sw-hero-copy">
-            <div className="sw-eyebrow">
-              <span className="sw-live-dot" /> CODE QUALITY &amp; REPOSITORY
-              INTELLIGENCE FOR TEAMS
+
+      <LandingNav />
+
+      <main id="main" tabIndex={-1}>
+        {/* HERO SECTION */}
+        <section className="sw-lp-hero">
+          <div className="sw-lp-hero-inner">
+            <div className="sw-lp-hero-copy">
+              <div className="sw-eyebrow">
+                <span className="sw-live-dot" /> REPOSITORY INTELLIGENCE &amp;
+                EVIDENCE-LED CODE REVIEW
+              </div>
+              <h1>
+                Understand every repository.
+                <span> Ship with verified evidence.</span>
+              </h1>
+              <p className="sw-lp-hero-lead">
+                Stackwise brings CodeGraph dependency exploration, cited AI Q&amp;A,
+                pull request reviews, portfolio analytics, and security triage into
+                isolated client workspaces—without executing or altering your code.
+              </p>
+
+              <div className="sw-lp-hero-actions">
+                <a
+                  className="sw-btn sw-btn-github"
+                  href="/api/auth/github"
+                  aria-label="Continue with GitHub"
+                >
+                  <GitHubIcon size={17} />
+                  <span>Continue with GitHub</span>
+                </a>
+                <Link className="sw-btn sw-btn-green" href="/dashboard">
+                  Open your workspace <ArrowRight size={16} />
+                </Link>
+                <Link
+                  className="sw-btn sw-btn-outline sw-lp-btn-demo"
+                  href="/dashboard?demo=1"
+                  aria-label="Explore the demo"
+                >
+                  Explore Demo <ArrowUpRight size={15} />
+                </Link>
+              </div>
+
+              <div className="sw-lp-hero-trust">
+                <span>
+                  <Check size={14} /> Line-level source citations
+                </span>
+                <span>
+                  <Check size={14} /> Human approval required
+                </span>
+                <span>
+                  <Check size={14} /> Read-only in-memory indexing
+                </span>
+              </div>
             </div>
-            <h1>
-              Know which
-              <br />
-              repository needs
-              <br />
-              <em>you next.</em>
-            </h1>
+
+            <div
+              className="sw-lp-hero-preview"
+              aria-label="Illustrative Stackwise review preview"
+            >
+              <div className="sw-lp-preview-card">
+                <div className="sw-lp-preview-top">
+                  <StackwiseBrand small />
+                  <span className="sw-badge sw-badge-good">Review ready</span>
+                </div>
+                <div className="sw-lp-preview-meta">
+                  <span>CLIENT ALPHA / API-SERVICE</span>
+                  <span>PR #128 · main</span>
+                </div>
+                <div className="sw-lp-preview-code">
+                  <div className="sw-lp-code-bar">
+                    <Code2 size={13} />
+                    <span>auth/routes.py</span>
+                    <span>Lines 7–9</span>
+                  </div>
+                  <pre>
+                    <code>
+                      {"07  @router.get(\"/account\")\n08  def get_account(user_id: str):\n09      return fetch_account(user_id)"}
+                    </code>
+                  </pre>
+                </div>
+                <div className="sw-lp-preview-finding">
+                  <div className="sw-lp-finding-head">
+                    <span className="sw-badge sw-badge-bad">HIGH</span>
+                    <strong>Verify caller ownership</strong>
+                  </div>
+                  <p>
+                    Route passes <code>user_id</code> directly to{" "}
+                    <code>fetch_account</code> without checking session
+                    ownership.
+                  </p>
+                </div>
+                <div className="sw-lp-preview-foot">
+                  <Link href="/dashboard?demo=1" className="sw-text-link">
+                    Inspect in interactive demo <ArrowRight size={14} />
+                  </Link>
+                  <small>Illustrative sample · no client data</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* INTERACTIVE PRODUCT SHOWCASE */}
+        <section id="product" className="sw-lp-section">
+          <div className="sw-lp-section-head">
+            <span className="sw-eyebrow">INSIDE THE WORKSPACE</span>
+            <h2>Four dedicated modules built for engineering clarity</h2>
             <p>
-              Stackwise helps software agencies, fast-growing startups, and
-              engineering teams understand code quality, review pull requests
-              with real context, analyze repositories, and track maintenance
-              progress — all backed by inspectable evidence.
+              Switch between modules below to preview how Stackwise turns
+              indexed repositories into actionable, cited insights.
             </p>
-            <div className="sw-hero-actions">
+          </div>
+          <ProductShowcase />
+        </section>
+
+        {/* CORE FEATURES */}
+        <section id="features" className="sw-lp-section sw-lp-section-alt">
+          <div className="sw-lp-section-head">
+            <span className="sw-eyebrow">CAPABILITIES</span>
+            <h2>Everything required for practical repository maintenance</h2>
+            <p>
+              Every capability below runs directly in the Stackwise dashboard—no
+              fabricated metrics, no silent code modifications.
+            </p>
+          </div>
+
+          <div className="sw-lp-features-grid">
+            <article className="sw-lp-feature-card">
+              <div className="sw-lp-feature-icon">
+                <Sparkles size={20} />
+              </div>
+              <h3>AI-powered repository intelligence</h3>
+              <p>
+                Ask natural-language questions against indexed snapshots via the
+                AI Assistant. Receive markdown answers with code blocks and
+                verifiable file-and-line citations isolated per repository.
+              </p>
+            </article>
+
+            <article className="sw-lp-feature-card">
+              <div className="sw-lp-feature-icon">
+                <GitBranch size={20} />
+              </div>
+              <h3>Interactive dependency visualization</h3>
+              <p>
+                Explore static Python imports and call relationships in
+                CodeGraph. Filter by file or symbol, inspect callers and callees,
+                and review exact line locations.
+              </p>
+            </article>
+
+            <article className="sw-lp-feature-card">
+              <div className="sw-lp-feature-icon">
+                <GitPullRequest size={20} />
+              </div>
+              <h3>Evidence-backed code reviews</h3>
+              <p>
+                Combine static pattern checks and AI review context with
+                source-validated patch previews, explicit human decisions, and
+                full audit history.
+              </p>
+            </article>
+
+            <article className="sw-lp-feature-card">
+              <div className="sw-lp-feature-icon">
+                <ShieldAlert size={20} />
+              </div>
+              <h3>Security and dependency monitoring</h3>
+              <p>
+                Triage findings in the Security Center with secret-redacted
+                evidence, OSV advisory matching for pinned packages, and
+                formula-safe CSV exports.
+              </p>
+            </article>
+
+            <article className="sw-lp-feature-card">
+              <div className="sw-lp-feature-icon">
+                <Layers3 size={20} />
+              </div>
+              <h3>Multi-client workspace management</h3>
+              <p>
+                Partition repositories, reviews, and findings by client
+                workspace with scoped access keys, role permissions (owner,
+                reviewer, viewer), and encrypted tokens.
+              </p>
+            </article>
+
+            <article className="sw-lp-feature-card">
+              <div className="sw-lp-feature-icon">
+                <BarChart3 size={20} />
+              </div>
+              <h3>Analytics and reporting</h3>
+              <p>
+                Monitor indexing coverage, severity distributions, PR outcomes,
+                and recorded activity timelines in Analytics, plus generate
+                structured Markdown client reports.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* HOW IT WORKS */}
+        <section id="how-it-works" className="sw-lp-section">
+          <div className="sw-lp-section-head">
+            <span className="sw-eyebrow">WORKFLOW</span>
+            <h2>From repository connection to human-approved action</h2>
+            <p>
+              A transparent four-step workflow designed to keep engineers in
+              control of every decision.
+            </p>
+          </div>
+
+          <div className="sw-lp-steps-grid">
+            {[
+              {
+                n: "01",
+                icon: GitPullRequest,
+                title: "Connect a repository",
+                body: "Sign in with GitHub OAuth or configure workspace-scoped read-only tokens to connect client or internal repositories.",
+              },
+              {
+                n: "02",
+                icon: Cpu,
+                title: "Index and analyze code",
+                body: "Stackwise reads snapshots in-memory (up to 350 files / 3 MB), builds static Python CodeGraph relationships, and checks pinned OSV advisories.",
+              },
+              {
+                n: "03",
+                icon: FileCheck2,
+                title: "Review evidence-backed findings",
+                body: "Inspect findings, query the AI Assistant with line citations, and examine source-validated diff previews without leaving the desk.",
+              },
+              {
+                n: "04",
+                icon: ShieldCheck,
+                title: "Approve improvements and monitor progress",
+                body: "Record human review decisions (Resolve, Dismiss, Approve), export sanitized CSV or Markdown reports, and track progress in Analytics.",
+              },
+            ].map((step) => {
+              const Icon = step.icon
+              return (
+                <article key={step.n} className="sw-lp-step-card">
+                  <div className="sw-lp-step-top">
+                    <span className="sw-lp-step-num">{step.n}</span>
+                    <Icon size={20} />
+                  </div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </article>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* TARGET AUDIENCE */}
+        <section id="audience" className="sw-lp-section sw-lp-section-alt">
+          <div className="sw-lp-section-head">
+            <span className="sw-eyebrow">WHO IT&apos;S FOR</span>
+            <h2>Built for teams accountable for code quality</h2>
+            <p>
+              Whether you maintain twenty client repositories or ship a core
+              product, Stackwise keeps context clear and boundaries strict.
+            </p>
+          </div>
+
+          <div className="sw-lp-audience-grid">
+            <article className="sw-lp-audience-card">
+              <div className="sw-lp-audience-head">
+                <Building2 size={22} />
+                <h3>Software agencies</h3>
+              </div>
+              <p>
+                Keep client retainers organized in isolated workspaces with
+                scoped access keys and client-ready Markdown and CSV reports.
+              </p>
+            </article>
+
+            <article className="sw-lp-audience-card">
+              <div className="sw-lp-audience-head">
+                <Users size={22} />
+                <h3>Engineering teams</h3>
+              </div>
+              <p>
+                Review pull requests alongside caller graphs, static checks,
+                and cited Q&amp;A so reviewers never inspect diffs in a vacuum.
+              </p>
+            </article>
+
+            <article className="sw-lp-audience-card">
+              <div className="sw-lp-audience-head">
+                <Rocket size={22} />
+                <h3>Startups</h3>
+              </div>
+              <p>
+                Catch risky patterns and outdated direct dependencies early
+                while keeping engineers focused on shipping product features.
+              </p>
+            </article>
+
+            <article className="sw-lp-audience-card">
+              <div className="sw-lp-audience-head">
+                <Landmark size={22} />
+                <h3>Fintech development teams</h3>
+              </div>
+              <p>
+                Prioritize authorization checks, TLS verification, secret
+                redaction, and auditable human review sign-offs on every change.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* SECURITY & TRUST */}
+        <section id="security" className="sw-lp-section">
+          <div className="sw-lp-security-box">
+            <div className="sw-lp-security-copy">
+              <span className="sw-eyebrow">SECURITY &amp; BOUNDARIES</span>
+              <h2>Verifiable controls. Honest coverage limits.</h2>
+              <p>
+                Stackwise treats all repository content as untrusted data. We
+                prioritize practical safeguards and transparent boundaries over
+                empty compliance claims.
+              </p>
+              <div className="sw-lp-security-cta">
+                <Link className="sw-btn sw-btn-green" href="/dashboard?demo=1">
+                  Inspect Security Center in Demo <ArrowRight size={15} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="sw-lp-security-grid">
+              <div className="sw-lp-security-item">
+                <LockKeyhole size={18} />
+                <div>
+                  <strong>In-memory, non-executing analysis</strong>
+                  <p>
+                    Repositories are inspected in-memory without cloning to
+                    shared disks or executing repository scripts or tests.
+                  </p>
+                </div>
+              </div>
+
+              <div className="sw-lp-security-item">
+                <ShieldCheck size={18} />
+                <div>
+                  <strong>Human-in-the-loop approval</strong>
+                  <p>
+                    Stackwise never merges pull requests, pushes commits, or
+                    modifies repository source code automatically.
+                  </p>
+                </div>
+              </div>
+
+              <div className="sw-lp-security-item">
+                <ShieldAlert size={18} />
+                <div>
+                  <strong>Secret redaction &amp; CSV sanitization</strong>
+                  <p>
+                    Tokens, keys, and credentials are redacted from AI context,
+                    displayed snippets, and formula-safe CSV exports.
+                  </p>
+                </div>
+              </div>
+
+              <div className="sw-lp-security-item">
+                <Layers3 size={18} />
+                <div>
+                  <strong>Workspace isolation &amp; CSRF protection</strong>
+                  <p>
+                    Every request enforces session authentication, CSRF tokens,
+                    role checks (owner, reviewer, viewer), and workspace scoping.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="sw-lp-section sw-lp-section-alt">
+          <div className="sw-lp-section-head">
+            <span className="sw-eyebrow">FAQ</span>
+            <h2>Common questions</h2>
+            <p>
+              Straight answers on how Stackwise accesses, indexes, and analyzes
+              your repositories.
+            </p>
+          </div>
+          <FaqAccordion />
+        </section>
+
+        {/* FINAL CTA */}
+        <section className="sw-lp-final-cta">
+          <div className="sw-lp-final-cta-inner">
+            <span className="sw-eyebrow">GET STARTED</span>
+            <h2>Bring evidence-led clarity to every repository</h2>
+            <p>
+              Sign in with GitHub to connect your workspace, or explore the
+              interactive demo right away with zero setup.
+            </p>
+            <div className="sw-lp-final-actions">
               <a
                 className="sw-btn sw-btn-github"
                 href="/api/auth/github"
-                aria-label="Continue with GitHub"
               >
                 <GitHubIcon size={17} />
                 <span>Continue with GitHub</span>
               </a>
               <Link className="sw-btn sw-btn-green" href="/dashboard">
-                Open your workspace <ArrowRight size={17} />
+                Open workspace <ArrowRight size={16} />
               </Link>
               <Link
-                className="sw-btn sw-btn-outline sw-btn-demo"
+                className="sw-btn sw-btn-outline sw-lp-btn-demo"
                 href="/dashboard?demo=1"
-                aria-label="Explore the demo"
               >
-                Explore the interactive demo <ArrowUpRight size={16} />
+                Explore Demo <ArrowUpRight size={15} />
               </Link>
             </div>
-            <div className="sw-hero-note">
-              <ShieldCheck size={15} /> Evidence with every finding. A human
-              behind every change.
-            </div>
-          </div>
-          <div
-            className="sw-hero-art"
-            aria-label="Illustrative Stackwise review preview"
-          >
-            <div className="sw-art-orbit sw-orbit-1" />
-            <div className="sw-art-orbit sw-orbit-2" />
-            <div className="sw-preview-card">
-              <div className="sw-preview-top">
-                <StackwiseBrand small />
-                <span className="sw-badge sw-badge-green">Review ready</span>
-              </div>
-              <div className="sw-preview-label">CLIENT ALPHA / API-SERVICE</div>
-              <h2>
-                A small change.
-                <br />
-                The full picture.
-              </h2>
-              <div className="sw-preview-code">
-                <span className="sw-code-file">
-                  <Code2 size={13} /> auth/routes.py
-                </span>
-                <code>
-                  <span>07</span> @router.get(&quot;/account&quot;)
-                  <br />
-                  <span>08</span> def get_account(user_id: str):
-                  <br />
-                  <span>09</span> return fetch_account(user_id)
-                </code>
-              </div>
-              <div className="sw-preview-finding">
-                <div>
-                  <span className="sw-badge sw-badge-high">HIGH</span>
-                  <small>Potential issue</small>
-                </div>
-                <strong>Who owns this account?</strong>
-                <p>Check caller ownership before returning account data.</p>
-                <div className="sw-mini-evidence">
-                  <Check size={13} /> Source location checked{" "}
-                  <span>Lines 7–9</span>
-                </div>
-              </div>
-              <Link href="/dashboard?demo=1" className="sw-preview-action">
-                Inspect the evidence <ArrowRight size={15} />
-              </Link>
-              <small className="sw-preview-caption">
-                Illustrative sample · no client data
-              </small>
-            </div>
-            <div className="sw-floating-note">
-              <span className="sw-float-icon">
-                <GitPullRequest size={18} />
-              </span>
-              <div>
-                <strong>Context, connected.</strong>
-                <span>Changed code + callers + tests</span>
-              </div>
-            </div>
-            <span className="sw-art-label">
-              DESIGNED FOR THE PEOPLE BEHIND THE CODE
-            </span>
-          </div>
-        </section>
-
-        <div className="sw-value-strip">
-          <span>
-            One clear view.
-            <br />
-            <strong>Across every client &amp; codebase.</strong>
-          </span>
-          <span>
-            <Layers3 size={19} /> Client workspaces
-          </span>
-          <span>
-            <GitPullRequest size={19} /> Context-aware reviews
-          </span>
-          <span>
-            <ShieldCheck size={19} /> Dependency visibility
-          </span>
-          <span>
-            <FileCheck2 size={19} /> Client-ready reports
-          </span>
-        </div>
-
-        {/* TARGET AUDIENCE & PROBLEMS SOLVED */}
-        <section id="audience" className="sw-section">
-          <div className="sw-section-intro">
-            <div>
-              <span className="sw-eyebrow">
-                BUILT FOR TEAMS RESPONSIBLE FOR CODE HEALTH
-              </span>
-              <h2>
-                Who Stackwise is
-                <br />
-                <em>designed for.</em>
-              </h2>
-            </div>
-            <p>
-              Different teams face distinct maintenance challenges. Stackwise
-              adapts to your workflow, whether managing dozens of client
-              deliverables or scaling your core startup product.
-            </p>
-          </div>
-          <div className="sw-audience-grid">
-            <article className="sw-audience-card">
-              <div className="sw-audience-top">
-                <Building2 size={24} strokeWidth={1.7} />
-                <h3>Software agencies</h3>
-              </div>
-              <p>
-                Manage ongoing maintenance contracts, client codebases, and
-                retainer deliverables across multiple client organizations with
-                strict multi-tenant isolation.
-              </p>
-              <div className="sw-audience-problem">
-                <strong>Challenge:</strong> Context switching across client
-                repos and explaining technical maintenance value to
-                non-technical clients.
-              </div>
-              <div className="sw-audience-solution">
-                <strong>Stackwise solution:</strong> Workspace-scoped access
-                keys, encrypted repository tokens, and one-click weekly Markdown
-                reports.
-              </div>
-            </article>
-
-            <article className="sw-audience-card">
-              <div className="sw-audience-top">
-                <Sparkles size={24} strokeWidth={1.7} />
-                <h3>Small software startups</h3>
-              </div>
-              <p>
-                Ship features rapidly without letting tech debt, insecure
-                patterns, or broken dependencies silently degrade product
-                stability and reliability.
-              </p>
-              <div className="sw-audience-problem">
-                <strong>Challenge:</strong> Limited engineering bandwidth to
-                conduct thorough security and architecture reviews on every pull
-                request.
-              </div>
-              <div className="sw-audience-solution">
-                <strong>Stackwise solution:</strong> Context-aware PR reviews,
-                grounded code Q&amp;A, and ready-to-test patch diff previews.
-              </div>
-            </article>
-
-            <article className="sw-audience-card">
-              <div className="sw-audience-top">
-                <GitPullRequest size={24} strokeWidth={1.7} />
-                <h3>Software development teams</h3>
-              </div>
-              <p>
-                Empower software engineers to review changes in context. See
-                exact callers, contract boundaries, dependency alerts, and test
-                impact side-by-side.
-              </p>
-              <div className="sw-audience-problem">
-                <strong>Challenge:</strong> Reviewing PR diffs in isolation
-                without understanding upstream caller contracts or unintended
-                side effects.
-              </div>
-              <div className="sw-audience-solution">
-                <strong>Stackwise solution:</strong> Deep code-graph context,
-                heuristic line-by-line evidence, and human-verified review
-                decisions.
-              </div>
-            </article>
-
-            <article className="sw-audience-card">
-              <div className="sw-audience-top">
-                <Users size={24} strokeWidth={1.7} />
-                <h3>Engineering &amp; product managers</h3>
-              </div>
-              <p>
-                Gain visibility into repository health, review status, open risks,
-                and team progress across all repositories without ambiguous
-                metrics.
-              </p>
-              <div className="sw-audience-problem">
-                <strong>Challenge:</strong> Lacking a consolidated, truthful
-                view of pull request backlogs and repository maintenance state.
-              </div>
-              <div className="sw-audience-solution">
-                <strong>Stackwise solution:</strong> Unified audit trails,
-                explicit review decisions (Needs review, Approved, Changes
-                requested), and honest coverage boundaries.
-              </div>
-            </article>
-          </div>
-        </section>
-
-        {/* MAIN FEATURES (ONLY THOSE THAT WORK) */}
-        <section id="features" className="sw-section">
-          <div className="sw-section-intro">
-            <div>
-              <span className="sw-eyebrow">
-                CORE CAPABILITIES — REAL, VERIFIED &amp; WORKING
-              </span>
-              <h2>
-                Features built for
-                <br />
-                <em>practical code maintenance.</em>
-              </h2>
-            </div>
-            <p>
-              Every capability below is fully functional in the Stackwise
-              codebase. We prioritize transparency: no fabricated features, no
-              autonomous merges.
-            </p>
-          </div>
-          <div className="sw-features-grid">
-            <div className="sw-feature-card">
-              <div className="sw-feature-icon">
-                <Sparkles size={20} />
-              </div>
-              <h3>AI code review &amp; reports</h3>
-              <p>
-                Automated pull request analysis highlighting security risks and
-                logic flaws with verifiable line-by-line evidence, downloadable
-                patch previews, and stakeholder reports.
-              </p>
-              <span className="sw-badge sw-badge-green sw-feature-badge">
-                Active feature
-              </span>
-            </div>
-
-            <div className="sw-feature-card">
-              <div className="sw-feature-icon">
-                <Layers3 size={20} />
-              </div>
-              <h3>Workspace management</h3>
-              <p>
-                Multi-tenant organization partitioning. Manage isolated client
-                workspaces with custom access keys, fine-grained permissions
-                (owner, reviewer, viewer), and encrypted tokens.
-              </p>
-              <span className="sw-badge sw-badge-green sw-feature-badge">
-                Active feature
-              </span>
-            </div>
-
-            <div className="sw-feature-card">
-              <div className="sw-feature-icon">
-                <Code2 size={20} />
-              </div>
-              <h3>Multiple repository analysis</h3>
-              <p>
-                Connect and index repositories up to 350 files and 3 MB of source
-                code in-memory. Extract AST symbols, map dependencies, and
-                inspect package security advisories.
-              </p>
-              <span className="sw-badge sw-badge-green sw-feature-badge">
-                Active feature
-              </span>
-            </div>
-
-            <div className="sw-feature-card">
-              <div className="sw-feature-icon">
-                <ShieldCheck size={20} />
-              </div>
-              <h3>Repository issues &amp; insights</h3>
-              <p>
-                Prioritize findings by severity (High, Medium, Low, Info). Manage
-                issue status (Open, Dismissed, Resolved) and capture engineer
-                feedback (Useful, False positive, Uncertain).
-              </p>
-              <span className="sw-badge sw-badge-green sw-feature-badge">
-                Active feature
-              </span>
-            </div>
-
-            <div className="sw-feature-card">
-              <div className="sw-feature-icon">
-                <GitPullRequest size={20} />
-              </div>
-              <h3>Pull request &amp; merge history</h3>
-              <p>
-                Track pull requests across active branches, observe CI run
-                outcomes, and record explicit review decisions (Needs review,
-                Approved, Changes requested) with complete audit history.
-              </p>
-              <span className="sw-badge sw-badge-green sw-feature-badge">
-                Active feature
-              </span>
-            </div>
-
-            <div className="sw-feature-card">
-              <div className="sw-feature-icon">
-                <Search size={20} />
-              </div>
-              <h3>Ask Your Code</h3>
-              <p>
-                Query your indexed codebase using natural language. Get grounded
-                answers and explanations citing exact file locations, function
-                definitions, and line ranges.
-              </p>
-              <span className="sw-badge sw-badge-green sw-feature-badge">
-                Active feature
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* HOW IT WORKS */}
-        <section id="workflow" className="sw-section">
-          <div className="sw-section-intro">
-            <div>
-              <span className="sw-eyebrow">
-                FROM PULL REQUEST TO PEACE OF MIND
-              </span>
-              <h2>
-                Understand first.
-                <br />
-                <em>Change with confidence.</em>
-              </h2>
-            </div>
-            <p>
-              Good maintenance starts with the right context. Stackwise brings
-              the code, the evidence, and the next step together.
-            </p>
-          </div>
-          <div className="sw-steps">
-            {[
-              {
-                icon: GitPullRequest,
-                n: "01",
-                title: "Connect & Index",
-                body: "Sign in with GitHub or add repository tokens. Stackwise securely inspects code in-memory without cloning or executing untrusted code.",
-              },
-              {
-                icon: ShieldCheck,
-                n: "02",
-                title: "Review With Context",
-                body: "Inspect pull requests alongside callers, tests, and dependency advisories with exact line citations and suggested patch previews.",
-              },
-              {
-                icon: FileCheck2,
-                n: "03",
-                title: "Decide & Report",
-                body: "Record human review decisions, track resolved items, and download structured Markdown maintenance reports for clients and teams.",
-              },
-            ].map((s) => (
-              <article key={s.n}>
-                <div className="sw-step-top">
-                  <s.icon size={24} strokeWidth={1.5} />
-                  <span>{s.n}</span>
-                </div>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* PLATFORM PREVIEW */}
-        <section id="platform" className="sw-platform-section">
-          <div className="sw-platform-copy">
-            <span className="sw-eyebrow">
-              THE BIG PICTURE, WITHOUT THE NOISE
-            </span>
-            <h2>
-              Your clients are different.
-              <br />
-              <em>The standard stays high.</em>
-            </h2>
-            <p>
-              Move from a portfolio overview to a single changed line. Keep
-              client workspaces separate, prioritize open risks, and turn
-              technical findings into practical next steps.
-            </p>
-            <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-              <a
-                className="sw-btn sw-btn-github sw-btn-small"
-                href="/api/auth/github"
-              >
-                <GitHubIcon size={14} /> Continue with GitHub
-              </a>
-              <Link className="sw-text-link" href="/dashboard?demo=1">
-                Take a look inside <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
-          <div className="sw-workspace-preview">
-            <div className="sw-panel-heading">
-              <h3>Workspace health</h3>
-              <span className="sw-badge">Sample portfolio</span>
-            </div>
-            {[
-              {
-                n: "Client Alpha",
-                c: "A",
-                p: "API service",
-                s: "Needs attention",
-                color: "high",
-              },
-              {
-                n: "Client Beta",
-                c: "B",
-                p: "Web application",
-                s: "Not indexed",
-                color: "neutral",
-              },
-              {
-                n: "Internal tools",
-                c: "I",
-                p: "Release CLI",
-                s: "Not indexed",
-                color: "neutral",
-              },
-            ].map((w) => (
-              <div className="sw-workspace-preview-row" key={w.n}>
-                <span className="sw-avatar">{w.c}</span>
-                <div>
-                  <strong>{w.n}</strong>
-                  <small>{w.p}</small>
-                </div>
-                <span className={`sw-badge sw-badge-${w.color}`}>{w.s}</span>
-                <ChevronRight size={16} />
-              </div>
-            ))}
-            <p>
-              <LockKeyhole size={13} /> Workspace access is checked before
-              retrieving code.
-            </p>
-          </div>
-        </section>
-
-        {/* PRINCIPLES */}
-        <section id="principles" className="sw-section sw-principles">
-          <span className="sw-eyebrow">BUILT ON A SIMPLE PRINCIPLE</span>
-          <h2>
-            AI brings the context.
-            <br />
-            <em>You bring the judgment.</em>
-          </h2>
-          <p>
-            Stackwise suggests and explains. Your team approves. No autonomous
-            merges, no silent deployments, and no test results that never
-            happened.
-          </p>
-          <div>
-            <span>
-              <Check size={16} /> Inspectable code evidence
-            </span>
-            <span>
-              <Check size={16} /> Downloadable patch previews
-            </span>
-            <span>
-              <Check size={16} /> Clear coverage limits
-            </span>
-          </div>
-          <div style={{ display: "flex", gap: "14px", justifyContent: "center" }}>
-            <a className="sw-btn sw-btn-github" href="/api/auth/github">
-              <GitHubIcon size={16} /> Sign up with GitHub
-            </a>
-            <Link className="sw-btn sw-btn-green" href="/dashboard?demo=1">
-              Explore a sample review <ArrowRight size={16} />
-            </Link>
-          </div>
-        </section>
-
-        {/* CTA BANNER */}
-        <section className="sw-cta-banner">
-          <div className="sw-eyebrow">READY TO ELEVATE YOUR CODE MAINTENANCE?</div>
-          <h2>
-            Start reviewing code with
-            <br />
-            clarity and evidence today.
-          </h2>
-          <p>
-            Connect your repositories in seconds with GitHub OAuth. Keep your
-            client projects healthy, review pull requests with real context, and
-            ship with confidence.
-          </p>
-          <div className="sw-cta-actions">
-            <a
-              className="sw-btn sw-btn-dark sw-btn-github"
-              href="/api/auth/github"
-            >
-              <GitHubIcon size={18} /> Continue with GitHub
-            </a>
-            <Link
-              className="sw-btn sw-btn-green"
-              href="/dashboard"
-            >
-              Launch live workspace <ArrowRight size={16} />
-            </Link>
-            <Link
-              className="sw-btn sw-btn-outline sw-btn-demo"
-              href="/dashboard?demo=1"
-            >
-              Explore the interactive demo <ArrowUpRight size={16} />
-            </Link>
           </div>
         </section>
       </main>
 
-      <footer className="sw-site-footer">
-        <Link href="/">
-          <StackwiseBrand />
-        </Link>
-        <span>Know which repository needs you next.</span>
-        <a
-          href="https://github.com/qaiser931/fintech-codegraph-rag"
-          target="_blank"
-          rel="noreferrer"
-        >
-          View source <ArrowUpRight size={14} />
-        </a>
-        <a href="#main" aria-label="Back to top">
-          <ArrowDown className="sw-up" size={17} />
-        </a>
+      <footer className="sw-lp-footer">
+        <div className="sw-lp-footer-inner">
+          <div className="sw-lp-footer-brand">
+            <Link href="/" aria-label="Stackwise home">
+              <StackwiseBrand />
+            </Link>
+            <p>
+              Evidence-led repository intelligence for agencies and engineering
+              teams.
+            </p>
+          </div>
+
+          <div className="sw-lp-footer-links">
+            <a href="#product">Product</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#security">Security</a>
+            <Link href="/dashboard">Workspace</Link>
+            <Link href="/dashboard?demo=1">Interactive Demo</Link>
+            <a
+              href="https://github.com/qaiser931/fintech-codegraph-rag"
+              target="_blank"
+              rel="noreferrer"
+            >
+              View source <ArrowUpRight size={13} />
+            </a>
+          </div>
+
+          <a href="#main" className="sw-lp-back-top" aria-label="Back to top">
+            <ArrowDown className="sw-up" size={17} />
+          </a>
+        </div>
       </footer>
     </div>
   )

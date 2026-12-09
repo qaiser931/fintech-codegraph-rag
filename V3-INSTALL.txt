@@ -1,0 +1,12 @@
+STACKWISE V3 - overlay for the existing stackwise-v2-cumulative project
+
+1. Stop the local dev server (Ctrl+C). Back up your existing project, especially local edits.
+2. Extract this ZIP into your existing project root (the folder containing package.json), allowing replacement of the listed files. Do not extract into a nested V3 folder.
+3. This overlay includes the previously supplied dashboard CSS. Do not append the previous CSS again.
+4. package.json, package-lock.json, node_modules, .env and backend are not included or changed. Keep your installed Next.js 16.5.1 and existing configuration.
+5. Run npm run build. Then run npm run dev:ui (Next frontend only), or npx next dev.
+6. Visit http://localhost:3000/ and http://localhost:3000/dashboard?demo=1. In Overview check Portfolio intelligence; in Workspaces use AI code assistant and open Explore interactive CodeGraph.
+7. Demo graph and AI answer are fixed illustrative examples; real graph and AI require the existing authenticated backend. The graph shows a bounded network (18 nodes) from static Python relationships, not a complete multi-language dependency graph. Analytics use loaded records and are not a measured quality score.
+8. No new libraries required. Full build/typecheck, browser interaction and authenticated API integration not executed in the preparation environment. TSX syntax transpilation and CSS parsing passed; Python suite 73 passed, 1 failed due to missing vercel package; queue delivery tests omitted. Verify locally before any deployment.
+
+Files: app/page.tsx, app/stackwise.css, components/stackwise-app.tsx, components/code-graph.tsx, components/v3-analytics.tsx.

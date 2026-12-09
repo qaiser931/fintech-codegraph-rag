@@ -1,0 +1,25 @@
+...........................................F............................ [ 97%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_queue_subscriber_imports_without_runtime_secrets _____________
+
+client = <starlette.testclient.TestClient object at 0x7fd91ac07df0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd9289aecf0>
+
+    def test_queue_subscriber_imports_without_runtime_secrets(client, monkeypatch):
+        monkeypatch.delenv("DATABASE_URL"); database.cache_clear()
+>       from src.stackwise.worker import handle_job
+
+tests/stackwise/test_boundaries.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Stage handler for the explicitly deployed private api/queue_worker.py function."""
+    import asyncio
+    
+>   from vercel.queue import Message, RetryAfter, sanitize_name, subscribe
+E   ModuleNotFoundError: No module named 'vercel'
+
+src/stackwise/worker.py:4: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/stackwise/test_boundaries.py::test_queue_subscriber_imports_without_runtime_secrets - ModuleNotFoundError: No module named 'vercel'
+1 failed, 73 passed in 1.89s
