@@ -1747,17 +1747,11 @@ export default function StackwiseApp() {
                       <span className="sw-workspace-subtitle">{workspaceSubtitle(w.id)}</span>
                     )}
                     <p>
-                      {
-                        data.repositories.filter((r) => r.workspace_id === w.id)
-                          .length
-                      }{" "}
-                      repositories ·{" "}
-                      {
-                        data.findings.filter(
-                          (f) => f.workspace_id === w.id && f.status === "open"
-                        ).length
-                      }{" "}
-                      open findings
+                      Repositories: {data.repositories.filter((r) => r.workspace_id === w.id).length}
+                      {" · Open findings: "}
+                      {data.findings.filter(
+                        (f) => f.workspace_id === w.id && f.status === "open"
+                      ).length}
                     </p>
                     <div>
                       <Badge tone={w.github_connected ? "green" : "neutral"}>

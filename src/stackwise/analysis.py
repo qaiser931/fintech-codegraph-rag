@@ -64,6 +64,9 @@ def retrieve(snapshot, question, limit=6):
     query, counts = set(terms(question)), [Counter(terms(d["path"] + " " + d["symbol"] + " " + d["text"])) for d in docs]
     if not docs:
         return []
+    # Natural language boilerplate can otherwise outrank the implementation.
+    implementation = bool(query & {"function", "method", "class", "handler", "implementation"})
+    query = query - {"which", "what", "where", "how", "are", "is", "does", "the", "and", "cite", "source", "file", "function"} or query
     df = Counter(term for count in counts for term in count)
     average = sum(sum(c.values()) for c in counts) / len(counts)
     scored = []
@@ -73,6 +76,16 @@ def retrieve(snapshot, question, limit=6):
                     (count[t] * 2.2) / (count[t] + 1.2 * (.25 + .75 * length / max(average, 1)))
                     for t in sorted(query) if count[t])
         if score:
+            if implementation:
+                path = PurePosixPath(doc["path"])
+                if path.suffix in {".md", ".txt"} or (
+                    "tests" in path.parts and not query.intersection({"test", "tests"})
+                ):
+                    score *= .55
+                elif doc["symbol"] != path.name:
+                    score *= 1.35
+                    if set(terms(doc["symbol"])) & query:
+                        score *= 1.2
             scored.append((score, doc))
     scored.sort(key=lambda x: (-x[0], x[1]["path"], x[1]["start"]))
     method = "lexical_bm25"
@@ -398,6 +411,7 @@ def answer(snapshot, question):
         return {"answer": "AI answer unavailable. Inspect the retrieved source below.", "status": status, "citations": refs}
     ids = data.get("citations", [])
     refs = [r for r in refs if r["id"] in ids] if isinstance(ids, list) else []
-    if not refs:
-        return {"answer": "There is insufficient cited evidence to give a supported answer.", "status": "insufficient_evidence", "citations": []}
-    return {"answer": redact(data["answer"])[:6000], "status": "cited" if data.get("sufficient") is True else "insufficient_evidence", "citations": refs}
+    if not refs or data.get("sufficient") is not True or not data["answer"].strip():
+        return {"answer": "There is insufficient cited evidence to give a supported answer. Try a function name or file path.",
+                "status": "insufficient_evidence", "citations": refs}
+    return {"answer": redact(data["answer"])[:6000], "status": "cited", "citations": refs}

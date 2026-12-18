@@ -22,3 +22,23 @@ def test_identifier_tokens_and_nonpositive_limit():
     assert {'lookup_account', 'lookup', 'account'} <= set(terms('lookup_account'))
     assert {'user', 'account'} <= set(terms('userAccount'))
     assert retrieve({'sha': 'x', 'files': {'a.py': 'account = 1'}}, 'account', -1) == []
+
+
+def test_function_questions_prefer_implementation_over_repeated_documentation():
+    files = {"src/jobs.py": "def schedule_job():\n    return weekly_summary()",
+             "docs/how.md": "Which function schedules the weekly summary? Cite the source file.",
+             "tests/test_jobs.py": "def test_weekly_summary():\n    assert schedule_job()"}
+    refs = retrieve({"sha": "abc", "files": files}, "Which function calls weekly summary? Cite the source file.")
+    assert refs[0]["symbol"] == "schedule_job"
+
+
+def test_insufficient_model_evidence_suppresses_unsupported_claims(monkeypatch):
+    from src.stackwise import analysis
+    snapshot = {"sha": "abc", "files": {"jobs.py": "def schedule_job():\n    pass"}}
+    for sufficient in (False, None, "true", True):
+        response = {"answer": "Example claim", "citations": ["C1"], "sufficient": sufficient}
+        monkeypatch.setattr(analysis, "groq_json", lambda *args: (response, "complete"))
+        result = analysis.answer(snapshot, "schedule_job")
+        assert result["citations"][0]["path"] == "jobs.py"
+        assert ("Example claim" in result["answer"]) == (sufficient is True)
+        assert result["status"] == ("cited" if sufficient is True else "insufficient_evidence")
