@@ -39,6 +39,7 @@ const NAV_LINKS = [
   { href: "#features", label: "Features" },
   { href: "#how-it-works", label: "How It Works" },
   { href: "#security", label: "Security" },
+  { href: "#pricing", label: "Pricing" },
 ]
 
 export function LandingNav() {
@@ -386,7 +387,7 @@ export function ProductShowcase() {
 const FAQ_ITEMS = [
   {
     q: "Does Stackwise execute or modify my repository code?",
-    a: "No. Stackwise inspects indexed snapshots in-memory (up to 350 files and 3 MB per repository) without running repository scripts, and never pushes commits, merges pull requests, or modifies source code automatically.",
+    a: "No. Stackwise stores indexed source snapshots in the workspace database (up to 350 files and 3 MB per repository) without running repository scripts, and never pushes commits, merges pull requests, or modifies source code automatically.",
   },
   {
     q: "Can I explore Stackwise without connecting a GitHub account?",

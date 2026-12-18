@@ -22,9 +22,7 @@ test("Landing page renders without backend calls and links to live, demo, and Gi
       .getAttribute("href")
   ).toBe("/dashboard")
   expect(
-    screen
-      .getByRole("link", { name: "Explore the demo" })
-      .getAttribute("href")
+    screen.getByRole("link", { name: "Explore the demo" }).getAttribute("href")
   ).toBe("/dashboard?demo=1")
 
   const githubLinks = screen.getAllByRole("link", { name: /GitHub/i })
@@ -91,8 +89,36 @@ test("Target audience, workflow, security boundaries, and footer links are truth
 
   expect(screen.getByText(/Human-in-the-loop approval/)).toBeTruthy()
   expect(
-    screen
-      .getByRole("link", { name: /View source/ })
-      .getAttribute("href")
+    screen.getByRole("link", { name: /View source/ }).getAttribute("href")
   ).toBe("https://github.com/qaiser931/fintech-codegraph-rag")
+})
+
+test("Each report inquiry opens a matching draft without submitting an order", () => {
+  render(<HomePage />)
+  expect(
+    screen.getByRole("link", { name: "Pricing" }).getAttribute("href")
+  ).toBe("#pricing")
+  for (const [name, amount] of [
+    ["Repository guide", "5,000"],
+    ["Architecture review", "10,000"],
+    ["Developer handover", "20,000"],
+  ]) {
+    const link = (channel: string) =>
+      new URL(
+        screen
+          .getByRole("link", { name: channel + " about " + name })
+          .getAttribute("href")!
+      )
+    const chat = link("WhatsApp")
+    const mail = link("Email")
+    expect(chat.origin + chat.pathname).toBe("https://wa.me/923338591931")
+    expect(mail.protocol + mail.pathname).toBe(
+      "mailto:qaiserrehman98@gmail.com"
+    )
+    expect(mail.searchParams.get("subject")).toContain(name)
+    const body = mail.searchParams.get("body")
+    expect(body).toContain(name)
+    expect(body).toContain("PKR " + amount)
+    expect(chat.searchParams.get("text")).toBe(body)
+  }
 })

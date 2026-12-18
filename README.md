@@ -26,7 +26,7 @@
 
 Software agencies, engineering teams, and startups maintaining multiple codebases often review pull requests, triage dependency advisories, and answer architectural questions across disconnected tools. Stackwise consolidates repository indexing, static relationship mapping, citation-grounded AI Q&A, security triage, and portfolio analytics into a single workspace-isolated platform.
 
-All repository inspection runs in-memory against commit-pinned snapshots without executing untrusted repository code or modifying source branches. Findings and AI answers cite exact files, symbols, and line ranges, while human reviewers retain explicit control over all review and remediation decisions.
+Stackwise stores indexed source snapshots in the workspace database and inspects commit-pinned copies without executing untrusted repository code or modifying source branches. Findings and AI answers cite exact files, symbols, and line ranges, while human reviewers retain explicit control over all review and remediation decisions.
 
 ---
 
@@ -34,7 +34,7 @@ All repository inspection runs in-memory against commit-pinned snapshots without
 
 | Capability | Description |
 |---|---|
-| **Repository Intelligence** | Connects GitHub repositories, pins snapshots to commit SHAs, and indexes supported UTF-8 source files in-memory (up to 350 files / 3 MB per repository). |
+| **Repository Intelligence** | Connects GitHub repositories, pins snapshots to commit SHAs, and indexes supported UTF-8 source files (up to 350 files / 3 MB per repository). |
 | **Interactive CodeGraph** | Extracts static Python imports and function call graphs (`src/stackwise/codegraph.py`) with interactive SVG exploration, symbol filtering, node focus, and zoom controls (`components/code-graph.tsx`). |
 | **Citation-Grounded AI Assistant** | Conversational interface (`components/ai-assistant.tsx`) backed by `POST /api/repositories/{repo_id}/ask` with repository-isolated `localStorage` history, categorized prompts, markdown code blocks, and expandable file/line citations. |
 | **Hybrid RAG Retrieval** | Combines lexical BM25 scoring, static CodeGraph neighbor expansion, and optional local semantic embeddings (`src/stackwise/semantic.py`) via reciprocal rank fusion. |

@@ -1,3 +1,4 @@
+import { ReportPricing } from "@/components/report-pricing"
 import Link from "next/link"
 import {
   ArrowDown,
@@ -85,7 +86,7 @@ export default function HomePage() {
                   <Check size={14} /> Human approval required
                 </span>
                 <span>
-                  <Check size={14} /> Read-only in-memory indexing
+                  <Check size={14} /> Read-only GitHub access
                 </span>
               </div>
             </div>
@@ -259,7 +260,7 @@ export default function HomePage() {
                 n: "02",
                 icon: Cpu,
                 title: "Index and analyze code",
-                body: "Stackwise reads snapshots in-memory (up to 350 files / 3 MB), builds static Python CodeGraph relationships, and checks pinned OSV advisories.",
+                body: "Stackwise stores indexed snapshots in the database (up to 350 files / 3 MB), builds static Python CodeGraph relationships, and checks pinned OSV advisories.",
               },
               {
                 n: "03",
@@ -369,10 +370,10 @@ export default function HomePage() {
               <div className="sw-lp-security-item">
                 <LockKeyhole size={18} />
                 <div>
-                  <strong>In-memory, non-executing analysis</strong>
+                  <strong>Stored snapshots and read-only analysis</strong>
                   <p>
-                    Repositories are inspected in-memory without cloning to
-                    shared disks or executing repository scripts or tests.
+                    Indexed source is stored in the workspace database. Stackwise
+                    does not run repository scripts or tests.
                   </p>
                 </div>
               </div>
@@ -412,6 +413,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <ReportPricing />
 
         {/* FAQ */}
         <section id="faq" className="sw-lp-section sw-lp-section-alt">
@@ -474,6 +477,7 @@ export default function HomePage() {
             <a href="#features">Features</a>
             <a href="#how-it-works">How It Works</a>
             <a href="#security">Security</a>
+            <a href="#pricing">Report pricing</a>
             <Link href="/dashboard">Workspace</Link>
             <Link href="/dashboard?demo=1">Interactive Demo</Link>
             <a
