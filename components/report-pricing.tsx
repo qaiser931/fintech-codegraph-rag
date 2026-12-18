@@ -3,7 +3,7 @@ import { Mail, MessageCircle, Check } from "lucide-react"
 const offers = [
   {
     name: "Repository guide",
-    price: "5,000",
+    price: "$29 USD",
     items: [
       "Project overview and folder map",
       "Key files and entry points",
@@ -12,7 +12,7 @@ const offers = [
   },
   {
     name: "Architecture review",
-    price: "10,000",
+    price: "$69 USD",
     items: [
       "Everything in the repository guide",
       "Python dependency diagram",
@@ -21,7 +21,7 @@ const offers = [
   },
   {
     name: "Developer handover",
-    price: "20,000",
+    price: "$149 USD",
     items: [
       "Everything in the architecture review",
       "Two more feature walkthroughs",
@@ -51,14 +51,14 @@ export function ReportPricing() {
           const body = encodeURIComponent(
             "Hi Qaiser, I’m interested in the " +
               name +
-              " for PKR " +
+              " for " +
               price +
               ". Could you confirm the scope and delivery date? My project size and goal are: "
           )
           return (
             <article key={name}>
               <h3>{name}</h3>
-              <strong>PKR {price}</strong>
+              <strong>{price}</strong>
               <ul>
                 {items.map((item) => (
                   <li key={item}>

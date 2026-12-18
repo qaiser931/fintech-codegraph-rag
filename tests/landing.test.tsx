@@ -99,9 +99,9 @@ test("Each report inquiry opens a matching draft without submitting an order", (
     screen.getByRole("link", { name: "Pricing" }).getAttribute("href")
   ).toBe("#pricing")
   for (const [name, amount] of [
-    ["Repository guide", "5,000"],
-    ["Architecture review", "10,000"],
-    ["Developer handover", "20,000"],
+    ["Repository guide", "$29 USD"],
+    ["Architecture review", "$69 USD"],
+    ["Developer handover", "$149 USD"],
   ]) {
     const link = (channel: string) =>
       new URL(
@@ -118,7 +118,8 @@ test("Each report inquiry opens a matching draft without submitting an order", (
     expect(mail.searchParams.get("subject")).toContain(name)
     const body = mail.searchParams.get("body")
     expect(body).toContain(name)
-    expect(body).toContain("PKR " + amount)
+    expect(screen.getByText(amount)).toBeTruthy()
+    expect(body).toContain(amount)
     expect(chat.searchParams.get("text")).toBe(body)
   }
 })

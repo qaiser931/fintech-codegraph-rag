@@ -30,4 +30,4 @@ Start with one small public Python project whose owner authorizes the review. Us
 - Python 3.12 isolated environment with requirements-vercel.lock and requirements-test.txt. All 88 backend tests passed.
 - Frozen pnpm install, Vitest 27 tests across five files passed, including all six draft destinations and prices. jsdom reported a navigation limitation. External sending was not exercised.
 - ESLint produced no diagnostics. TypeScript and Next 16.5.1 production build passed. No live deployment or load test.
-- Before publishing, verify the intended PKR prices and public contacts in components/report-pricing.tsx. Reverting the feature requires removing the pricing component, its navigation links and related styles and tests. No database migration is involved.
+- Before publishing, verify the intended USD prices and public contacts in components/report-pricing.tsx. Reverting the feature requires removing the pricing component, its navigation links and related styles and tests. No database migration is involved.
