@@ -866,13 +866,36 @@ export default function StackwiseApp() {
       let next: Report
       if (isDemo) {
         const items = data.findings.filter((f) => f.workspace_id === id)
+        const open = items.filter((f) => f.status === "open")
+        const reviews = data.reviews.filter((r) => r.workspace_id === id).length
+        const resolved = items.filter((f) => f.status === "resolved").length
+        const lines = [
+          "# " + workspaceName(id) + " · Sample weekly maintenance report",
+          "**Illustrative demo. No live client measurements.**",
+          "## What changed",
+          reviews + " sample pull request" + (reviews === 1 ? "" : "s") + " reviewed.",
+          "Marked resolved by reviewers: " + resolved + ".",
+          "## Open risks",
+          open.length === 1 ? "1 potential issue awaits review." : open.length + " potential issues await review.",
+          ...open.map((f) => [
+            "- **" + f.title + "** (open)",
+            "  Next step: " + f.next_step,
+            "  Evidence: `" + f.evidence.path + ":" + f.evidence.start + "-" + f.evidence.end + "` at `" + f.evidence.sha + "`.",
+          ].join("\n")),
+          "## Next steps",
+          open.length
+            ? "Validate the open findings above and test any proposed changes."
+            : "No open findings in this sample. Review new changes as they arrive.",
+          "## Coverage",
+          "Tests were not executed. Resolved states are reviewer-reported. Stackwise did not modify or deploy any code.",
+        ]
         next = {
           id: "demo-report",
           workspace_id: id,
           period: "Sample week",
-          title: `${workspaceName(id)} · Sample weekly report`,
+          title: workspaceName(id) + " · Sample weekly report",
           created: Date.now() / 1000,
-          markdown: `# ${workspaceName(id)} · Sample weekly maintenance report\n\n**Illustrative demo. No live client measurements.**\n\n## What changed\n${data.reviews.filter((r) => r.workspace_id === id).length} sample pull request reviewed.\n\n## Open risks\n${items.filter((f) => f.status === "open").length} potential issues await review.\n\n${items.map((f) => `- **${f.title}** (${f.status})\n  Next step: ${f.next_step}\n  Evidence: \`${f.evidence.path}:${f.evidence.start}-${f.evidence.end}\` at \`${f.evidence.sha}\`.`).join("\n")}\n\n## Next steps\nValidate ownership controls and review the TLS patch preview. Add regression tests before merging.\n\n## Coverage\nTests were not executed. Resolved states are reviewer-reported. Stackwise did not modify or deploy any code.`,
+          markdown: lines.join("\n\n"),
         }
       } else {
         next = await mutate<Report>(`workspaces/${id}/reports`)
@@ -2208,11 +2231,13 @@ export default function StackwiseApp() {
                   <button
                     className="sw-report-row"
                     key={r.id}
-                    onClick={() =>
-                      void perform("Opening report…", async () =>
-                        setReport(await api<Report>(`reports/${r.id}`))
-                      )
-                    }
+                    onClick={() => {
+                      const version = contextVersion.current
+                      void perform("Opening report…", async () => {
+                        const saved = await api<Report>(`reports/${r.id}`)
+                        if (version === contextVersion.current) setReport(saved)
+                      })
+                    }}
                   >
                     <FileText size={17} />
                     <div>

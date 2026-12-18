@@ -153,17 +153,36 @@ def report_for(db, workspace, *, refresh=True):
     open_items = [f for f in findings if f.status == "open"]
     resolved = [f for f in findings if f.status == "resolved" and f.updated >= time.time() - 7 * 86400]
     risks = sum(sum(bool(p.get("advisories")) for p in (r.dependencies or {}).get("packages", [])) for r in repos)
+    def count(n, singular, plural=None):
+        return f"{n} {singular if n == 1 else plural or singular + 's'}"
+
+    scans = [repo.dependencies or {} for repo in repos]
+    complete = sum(scan.get("status") == "complete" for scan in scans)
+    steps = []
+    if not repos:
+        steps.append("Connect and index a repository before assessing coverage.")
+    if open_items:
+        steps.append("Validate the open findings and test any proposed changes.")
+    if risks:
+        steps.append("Review the matched dependency advisories for applicability.")
+    if complete < len(repos):
+        steps.append("Check dependency coverage below for missing scans or unpinned versions.")
+    if repos and not reviews:
+        steps.append("No pull requests were reviewed this week. Review recent changes before drawing conclusions.")
+    if not steps:
+        steps.append("Monitor new changes and verify any reviewer-reported resolutions.")
     lines = [f"# {workspace.name} · Weekly maintenance report", f"Period: {period}", f"Generated: {now.strftime('%Y-%m-%d %H:%M UTC')}", "",
-             "## What changed", f"- {len(reviews)} pull requests reviewed in the last 7 days.",
-             f"- {len(resolved)} findings marked resolved by a reviewer in the last 7 days.",
-             "", "## Open risks", f"- {len(open_items)} open review findings across {len(repos)} repositories.",
-             f"- {risks} exact direct dependency versions have OSV advisory matches."]
+             "## What changed", f"- {count(len(reviews), 'pull request')} reviewed in the last 7 days.",
+             f"- {count(len(resolved), 'finding')} marked resolved by a reviewer in the last 7 days.",
+             "", "## Open risks", f"- {count(len(open_items), 'open review finding')} across {count(len(repos), 'repository', 'repositories')}.",
+             f"- Completed dependency scans: {complete} of {len(repos)}. Direct versions with OSV matches: {risks}."
+             if complete else "- No completed dependency scans. Advisory coverage is unknown."]
     for finding in sorted(open_items, key=lambda f: {"high": 0, "medium": 1, "low": 2, "info": 3}.get(f.severity, 4))[:15]:
         ref = finding.evidence
         lines.extend([f"- **{finding.severity.upper()}: {finding.title}** — potential issue.",
                       f"  Evidence: `{ref['path']}:{ref['start']}-{ref['end']}` at `{ref['sha']}`.",
                       f"  Next step: {finding.next_step}"])
-    lines.extend(["", "## Next steps", "Review open findings, validate suggested patches, and add regression tests before merging.", "",
+    lines.extend(["", "## Next steps", *[f"- {step}" for step in steps], "",
                   "## Coverage and limitations", "Source-location checks do not prove a finding is correct. Findings require human validation.",
                   "Stackwise does not execute client code or tests, merge pull requests, or deploy changes.",
                   "Dependency coverage is exact direct npm/PyPI versions; ranges, lockfiles and transitive dependencies are not resolved.",

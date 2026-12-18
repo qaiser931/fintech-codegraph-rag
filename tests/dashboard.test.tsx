@@ -155,6 +155,32 @@ test("A report states sample status, source limitations and actual review decisi
   expect(screen.getByRole("button", { name: "Download" })).toBeTruthy()
 })
 
+test("Switching reports clears unrelated advice and uses the correct counts", async () => {
+  mockDemo()
+  render(<StackwiseApp />)
+  await screen.findByRole("heading", { name: "Agency overview" })
+  await navigate("Reports")
+  await userEvent.click(screen.getByRole("button", { name: "Generate report for Client Alpha" }))
+  await screen.findByText("1 sample pull request reviewed.")
+  expect(screen.getByText("TLS certificate verification is disabled")).toBeTruthy()
+  await userEvent.click(screen.getByRole("button", { name: "Generate report for Client Beta" }))
+  await screen.findByText("0 sample pull requests reviewed.")
+  expect(screen.getByText("0 potential issues await review.")).toBeTruthy()
+  expect(screen.queryByText(/TLS|ownership controls/i)).toBeNull()
+})
+
+test("Resolved demo findings do not appear as open action items", async () => {
+  const sample = structuredClone(fixture)
+  sample.findings.forEach((item) => { item.status = "resolved" })
+  mockDemo(sample)
+  render(<StackwiseApp />)
+  await screen.findByRole("heading", { name: "Agency overview" })
+  await navigate("Reports")
+  await userEvent.click(screen.getByRole("button", { name: "Generate report for Client Alpha" }))
+  await screen.findByText("Marked resolved by reviewers: 2.")
+  expect(screen.queryByText(/TLS|ownership controls/i)).toBeNull()
+})
+
 test("Live unauthenticated sessions show sign-in, never a client portfolio", async () => {
   vi.stubGlobal(
     "fetch",

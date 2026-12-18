@@ -162,6 +162,26 @@ def test_reviewer_decisions_and_reports_are_honest(client):
     assert client.get(f"/api/reviews/{rid}").json()["sha"] == SHA
 
 
+def test_weekly_report_advice_tracks_actual_coverage(client):
+    login(client)
+    wid = workspace(client)
+    def report():
+        return client.post(f"/api/workspaces/{wid}/reports").json()["markdown"]
+    assert "Connect and index" in report()
+    repo_id, _, fid, _, _ = seed(wid)
+    first = report()
+    assert "1 open review finding across 1 repository." in first
+    assert "Advisory coverage is unknown" in first
+    with database()() as db:
+        db.get(Finding, fid).status = "resolved"
+        db.get(Repository, repo_id).dependencies = {"status": "complete", "packages": [{"advisories": [{"id": "sample"}]}]}
+        db.commit()
+    updated = report()
+    assert "0 open review findings across 1 repository." in updated
+    assert "Validate the open findings" not in updated
+    assert "Review the matched dependency advisories" in updated
+
+
 def test_connection_secrets_encrypted_and_never_returned(client):
     login(client)
     wid = workspace(client)
