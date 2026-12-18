@@ -755,3 +755,88 @@ def test_github_oauth_strips_env_whitespace(client, monkeypatch):
     assert "client_id=gh-client-123" in captured["body"]
     assert "client_secret=gh-secret-456" in captured["body"]
     assert "redirect_uri=http%3A%2F%2Ftestserver%2Fapi%2Fauth%2Fgithub%2Fcallback" in captured["body"]
+
+
+def test_private_repository_index_and_report_with_simulated_github(client, monkeypatch):
+    login(client)
+    wid = workspace(client, "Private sample")
+    token = "github_pat_" + "simulated" * 5
+    archive = make_archive([("billing.py", b"def invoice_total(items):\n    return subtotal(items)\n\ndef subtotal(items):\n    return sum(items)\n", "file")])
+    seen = []
+
+    def github_transport(self, request):
+        seen.append(request.url.path)
+        if request.url.host == "codeload.github.com":
+            assert "authorization" not in request.headers
+            return httpx.Response(200, content=archive)
+        assert request.url.host == "api.github.com"
+        if request.headers.get("authorization") != "Bearer " + token:
+            return httpx.Response(404)
+        path = request.url.path
+        if path == "/repos/agency/private":
+            return httpx.Response(200, json={"private": True, "default_branch": "main"})
+        if path.endswith("/commits/main"):
+            return httpx.Response(200, json={"sha": SHA})
+        if path.endswith("/tarball/" + SHA):
+            return httpx.Response(302, headers={"Location": "https://codeload.github.com/agency/private/archive"})
+        if path.endswith("/pulls"):
+            return httpx.Response(200, json=[])
+        if path.endswith("/check-runs"):
+            return httpx.Response(200, json={"check_runs": []})
+        raise AssertionError(path)
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", github_transport)
+    root = f"/api/workspaces/{wid}"
+    connected = client.post(root + "/repositories", json={"repository": "agency/private"}).json()
+    job = "/api/jobs/" + connected["job"]["id"]
+    assert client.post(job + "/run").json()["status"] == "failed"
+    assert client.post(root + "/connection", json={"github_token": token}).status_code == 200
+    assert client.post(job + "/retry").status_code == 200
+    assert client.post(job + "/run").json()["stage"] == "maintenance"
+    assert client.post(job + "/run").json()["status"] == "complete"
+    assert "/agency/private/archive" in seen
+    repo = "/api/repositories/" + connected["repository"]["id"]
+    assert "invoice_total" in client.get(repo + "/graph").text
+    assert "billing.py" in client.post(repo + "/ask", json={"question": "invoice_total"}).text
+    report = client.post(root + "/reports").json()
+    assert "agency/private" in report["markdown"]
+    assert token not in client.get("/api/portfolio").text
+    assert token not in report["markdown"]
+    assert client.post(root + "/connection", json={"github_token": ""}).status_code == 200
+    new_job = client.post(repo + "/index").json()["job"]["id"]
+    assert client.post(f"/api/jobs/{new_job}/run").json()["status"] == "failed"
+    assert "invoice_total" in client.get(repo + "/graph").text
+
+
+def test_cron_covers_later_workspaces_and_skips_busy_repos(client, monkeypatch):
+    monkeypatch.setenv("CRON_SECRET", "s" * 40)
+    headers = {"Authorization": "Bearer " + "s" * 40}
+    with database()() as db:
+        for n in range(25):
+            ws = Workspace(name=f"Team {n}")
+            db.add(ws)
+            db.flush()
+            db.add(Repository(workspace_id=ws.id, full_name=f"team/repo{n}"))
+        db.commit()
+    from datetime import datetime, timezone
+    from src.stackwise import application
+
+    class Clock:
+        day = 14
+
+        @classmethod
+        def now(cls, tz):
+            return datetime(2026, 12, cls.day, 5, tzinfo=timezone.utc)
+
+    monkeypatch.setattr(application, "datetime", Clock)
+    for expected in (20, 5, 0):
+        response = client.get("/api/cron", headers=headers)
+        assert response.status_code == 200
+        assert response.json()["reports_created"] == expected
+    with database()() as db:
+        assert len(list(db.scalars(select(Job)))) == 5
+    Clock.day += 1
+    assert client.get("/api/cron", headers=headers).status_code == 200
+    with database()() as db:
+        assert len(set(db.scalars(select(Report.workspace_id)))) == 25
+        assert len(set(db.scalars(select(Job.repo_id)))) == 10

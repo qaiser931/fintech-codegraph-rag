@@ -140,10 +140,14 @@ async def enqueue(job):
         return "manual"
 
 
-def report_for(db, workspace, *, refresh=True):
-    now = datetime.now(timezone.utc)
+def report_period(now):
     iso = now.isocalendar()
-    period = f"{iso.year}-W{iso.week:02d}"
+    return f"{iso.year}-W{iso.week:02d}"
+
+
+def report_for(db, workspace, *, refresh=True, now=None):
+    now = now or datetime.now(timezone.utc)
+    period = report_period(now)
     report = db.scalar(select(Report).where(Report.workspace_id == workspace.id, Report.period == period))
     if report and not refresh:
         return report

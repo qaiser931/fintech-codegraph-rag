@@ -6,6 +6,7 @@ import json
 import os
 import secrets
 import time
+from datetime import datetime, timezone
 from urllib.parse import parse_qsl, quote, urlencode
 
 import httpx
@@ -22,7 +23,7 @@ from .demo import demo_data
 from .security import (COOKIE, OAUTH_COOKIE, check_origin, digest, identity,
                        repository_name, seal, unseal, webhook_valid,
                        workspace_access)
-from .service import create_job, enqueue, job_view, process_job, report_for
+from .service import create_job, enqueue, job_view, process_job, report_for, report_period
 from .store import (AccessKey, Attempt, Audit, Finding, Job, Report, Repository,
                     Review, Session, Workspace, accessible_workspaces_query, database, scoped, uid)
 
@@ -672,13 +673,33 @@ async def cron(request: Request):
     if len(secret) < 32 or not secrets.compare_digest(request.headers.get("authorization", ""), "Bearer " + secret):
         raise HTTPException(401, "Cron authorization required.")
     with database()() as db:
-        # Daily invocation, weekly deduplicated reports; manual refresh remains available.
-        for workspace in db.scalars(select(Workspace).limit(20)):
-            report_for(db, workspace, refresh=False)
-        repos = list(db.scalars(select(Repository).order_by(Repository.indexed.asc().nullsfirst()).limit(5)))
-        delivered = 0
+        now = datetime.now(timezone.utc)
+        period = report_period(now)
+        # Skip existing weekly snapshots so later batches reach new workspaces.
+        reported = select(Report.id).where(Report.workspace_id == Workspace.id, Report.period == period).exists()
+        batch = list(db.scalars(select(Workspace).where(~reported).order_by(Workspace.created, Workspace.id).limit(20)))
+        for workspace in batch:
+            report_for(db, workspace, refresh=False, now=now)
+
+        # Keep the same five daily slots on retry. Rotate by last attempt, even
+        # when a repository has never completed an index or a job is stalled.
+        day = int(now.timestamp() // 86400)
+        today = list(db.scalars(select(Job).where(Job.dedupe.like(f"daily:%:{day}")).limit(5)))
+        latest = (select(Job.repo_id, func.max(Job.created).label("attempt"))
+                  .where(Job.kind == "index").group_by(Job.repo_id).subquery())
+        busy = select(Job.id).where(Job.repo_id == Repository.id, Job.kind == "index",
+                                    Job.status.in_(("queued", "running"))).exists()
+        existing = {job.repo_id for job in today}
+        repos = list(db.scalars(select(Repository).outerjoin(latest, Repository.id == latest.c.repo_id)
+                                .where(Repository.id.not_in(existing))
+                                .order_by(busy, latest.c.attempt.asc().nullsfirst(), Repository.id).limit(5 - len(today))))
+        jobs = list(today)
         for repo in repos:
-            pending = db.scalar(select(Job).where(Job.repo_id == repo.id, Job.status.in_(("queued", "running"))))
-            job = pending or create_job(db, repo, "index", dedupe=f"daily:{repo.id}:{int(time.time() // 86400)}")
+            pending = db.scalar(select(Job).where(Job.repo_id == repo.id, Job.kind == "index",
+                                                  Job.status.in_(("queued", "running"))))
+            jobs.append(pending or create_job(db, repo, "index", dedupe=f"daily:{repo.id}:{day}"))
+        delivered = 0
+        for job in jobs:
             delivered += (await enqueue(job)) == "queued"
-        return {"reports": "weekly_snapshots_saved", "maintenance_jobs": len(repos), "queue_deliveries": delivered}
+        return {"reports": "weekly_snapshots_saved", "reports_created": len(batch),
+                "maintenance_jobs": len(jobs), "queue_deliveries": delivered}
